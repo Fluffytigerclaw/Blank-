@@ -110,6 +110,7 @@
         .flip-card {
             perspective: 1000px;
             cursor: pointer;
+            height: 18.5rem;
         }
         .flip-card-inner {
             position: relative;
@@ -144,6 +145,14 @@
         }
         .envelope-open .envelope-flap {
             transform: rotateX(180deg);
+        }
+        .envelope-seal {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .envelope-open .envelope-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.7);
+            pointer-events: none;
         }
         .letter-panel {
             display: none;
@@ -191,6 +200,38 @@
         .modal-backdrop.active .modal-content {
             transform: scale(1) translateY(0);
         }
+
+        /* Weekly Section Styles */
+        .day-tab-btn {
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+        .day-tab-btn.active {
+            background: linear-gradient(135deg, #ff5c8a, #ff8fa3);
+            color: #fff5f7;
+            border-color: transparent;
+            box-shadow: 0 8px 22px rgba(255, 92, 138, 0.32);
+        }
+        .tod-tab-btn.active {
+            background: rgba(255, 92, 138, 0.22);
+            color: #fff5f7;
+            border-color: rgba(255, 92, 138, 0.65);
+        }
+        .coupon-card {
+            background-color: #1f1026;
+            background-image:
+                radial-gradient(circle at 0 50%, #0e0814 10px, transparent 11px),
+                radial-gradient(circle at 100% 50%, #0e0814 10px, transparent 11px),
+                linear-gradient(135deg, #2d1530 0%, #1f1026 52%, #170c1e 100%);
+            background-repeat: no-repeat;
+        }
+        @keyframes stampPop {
+            0% { transform: scale(1.6) rotate(-14deg); opacity: 0; }
+            65% { transform: scale(0.95) rotate(-7deg); opacity: 1; }
+            100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+        }
+        .coupon-stamp {
+            animation: stampPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-roseGlow/30 selection:text-softCream">
@@ -206,24 +247,25 @@
                             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                         </svg>
                     </span>
-                    <span class="font-serif text-lg sm:text-xl font-semibold tracking-wide text-softCream">For Bella</span>
+                    <span class="font-serif text-lg sm:text-xl font-semibold tracking-wide text-softCream whitespace-nowrap">For Bella</span>
                 </a>
 
-                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-softCream/80">
-                    <a href="#home" class="hover:text-roseGlow transition-colors">Home</a>
-                    <a href="#letter" class="hover:text-roseGlow transition-colors">Love Letter</a>
-                    <a href="#messages" class="hover:text-roseGlow transition-colors">Messages</a>
-                    <a href="#reasons" class="hover:text-roseGlow transition-colors">Reasons</a>
-                    <a href="#meter" class="hover:text-roseGlow transition-colors">Love Meter</a>
-                    <a href="#open-when" class="hover:text-roseGlow transition-colors">Open When</a>
-                    <a href="#promises" class="hover:text-roseGlow transition-colors">Promises</a>
+                <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-softCream/80">
+                    <a href="#home" class="whitespace-nowrap hover:text-roseGlow transition-colors">Home</a>
+                    <a href="#letter" class="whitespace-nowrap hover:text-roseGlow transition-colors">Love Letter</a>
+                    <a href="#weekly" class="whitespace-nowrap hover:text-roseGlow transition-colors">Every Day</a>
+                    <a href="#messages" class="whitespace-nowrap hover:text-roseGlow transition-colors">Messages</a>
+                    <a href="#reasons" class="whitespace-nowrap hover:text-roseGlow transition-colors">Reasons</a>
+                    <a href="#meter" class="whitespace-nowrap hover:text-roseGlow transition-colors">Love Meter</a>
+                    <a href="#open-when" class="whitespace-nowrap hover:text-roseGlow transition-colors">Open When</a>
+                    <a href="#promises" class="whitespace-nowrap hover:text-roseGlow transition-colors">Promises</a>
                 </nav>
 
                 <div class="flex items-center gap-2">
-                    <button id="calm-mode-btn" type="button" aria-pressed="false" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-roseGlow/30 bg-velvet text-softCream/85 hover:text-roseGlow hover:border-roseGlow transition-colors">
+                    <button id="calm-mode-btn" type="button" aria-pressed="false" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-medium border border-roseGlow/30 bg-velvet text-softCream/85 hover:text-roseGlow hover:border-roseGlow transition-colors">
                         Calm Mode: Off
                     </button>
-                    <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="md:hidden p-2 rounded-xl text-softCream/85 hover:text-roseGlow hover:bg-white/5 transition-colors">
+                    <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-xl text-softCream/85 hover:text-roseGlow hover:bg-white/5 transition-colors">
                         <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
@@ -235,9 +277,10 @@
             </div>
         </div>
 
-        <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-midnight px-4 pt-2 pb-5 space-y-1">
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-white/10 bg-midnight px-4 pt-2 pb-5 space-y-1">
             <a href="#home" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Home</a>
             <a href="#letter" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Love Letter</a>
+            <a href="#weekly" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Every Day</a>
             <a href="#messages" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Messages</a>
             <a href="#reasons" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Reasons</a>
             <a href="#meter" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Love Meter</a>
@@ -251,24 +294,29 @@
         <section id="home" class="min-h-screen flex items-center justify-center px-4 sm:px-6 pt-24 pb-16">
             <div class="max-w-3xl mx-auto text-center">
                 <div class="inline-flex items-center justify-center mb-7">
-                    <div class="relative p-5 rounded-full bg-roseGlow/10 border border-roseGlow/30">
+                    <div class="relative p-5 rounded-full bg-roseGlow/10 border border-roseGlow/30 shadow-[0_0_40px_rgba(255,92,138,0.25)]">
                         <svg class="w-16 h-16 sm:w-20 sm:h-20 animate-heart-pulse" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                             <defs>
                                 <linearGradient id="heroHeartGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
                                     <stop offset="0%" stop-color="#ff5c8a"/>
+                                    <stop offset="55%" stop-color="#ff779c"/>
                                     <stop offset="100%" stop-color="#ff8fa3"/>
                                 </linearGradient>
                             </defs>
-                            <path d="M32 56.5C32 56.5 8 41.2 8 22.8C8 14.8 14.3 8.5 22.1 8.5C26.7 8.5 30.8 10.8 32 14.3C33.2 10.8 37.3 8.5 41.9 8.5C49.7 8.5 56 14.8 56 22.8C56 41.2 32 56.5 32 56.5Z" fill="url(#heroHeartGrad)"/>
-                            <path d="M21 16C17.2 16 14.5 18.8 14.5 22.5" stroke="#fff5f7" stroke-opacity="0.65" stroke-width="2.5" stroke-linecap="round"/>
+                            <path d="M32 55.2C32 55.2 9 40.4 9 23.1C9 15.1 15.2 9 22.8 9C27.4 9 30.8 11.4 32 14.6C33.2 11.4 36.6 9 41.2 9C48.8 9 55 15.1 55 23.1C55 40.4 32 55.2 32 55.2Z" fill="url(#heroHeartGrad)"/>
+                            <path d="M21 17.5C17.6 18.2 15.5 21 15.2 24.4" stroke="rgba(255,245,247,0.45)" stroke-width="2.5" stroke-linecap="round"/>
                         </svg>
                     </div>
                 </div>
 
-                <div class="mb-4">
+                <div class="mb-5 flex flex-col items-center gap-2.5">
                     <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium tracking-wide bg-velvet border border-roseGlow/30 text-warmCoral">
                         A little corner of the internet made just for you
                     </span>
+                    <a id="hero-today-link" href="#weekly" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-roseGlow/15 hover:bg-roseGlow/25 border border-roseGlow/45 text-softCream transition-colors">
+                        <span class="w-2 h-2 rounded-full bg-roseGlow shrink-0"></span>
+                        <span id="hero-today-text">Open Today's Special Note for Bella →</span>
+                    </a>
                 </div>
 
                 <h1 class="font-serif text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight mb-5 gradient-text">
@@ -349,8 +397,8 @@
                             </svg>
                         </div>
 
-                        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center">
-                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-roseGlow to-[#c92a57] flex items-center justify-center group-hover:scale-105 transition-transform border-2 border-softCream/30">
+                        <div class="envelope-seal absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center">
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-roseGlow to-[#c92a57] flex items-center justify-center group-hover:scale-105 transition-transform border-2 border-softCream/30 shadow-lg">
                                 <svg class="w-7 h-7 text-softCream fill-current" viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                                 </svg>
@@ -400,6 +448,136 @@
             </div>
         </section>
 
+        <!-- Every Day of the Week Experience for Bella -->
+        <section id="weekly" class="py-20 sm:py-28 px-4 sm:px-6">
+            <div class="max-w-5xl mx-auto reveal">
+                <div class="text-center mb-10">
+                    <span class="text-xs uppercase tracking-[0.25em] text-warmCoral font-semibold">7 Days of Loving You</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2 text-softCream">Every Day of the Week</h2>
+                    <p class="text-softCream/65 mt-3 text-sm sm:text-base max-w-2xl mx-auto">
+                        No matter what day it is, I made something special waiting for you—morning, afternoon, and night, plus a daily letter, affirmations, date idea, care checklist, and a love coupon you can claim!
+                    </p>
+                </div>
+
+                <!-- 7-Day Selector Bar -->
+                <div id="day-tabs" class="flex flex-wrap justify-center sm:grid sm:grid-cols-7 gap-2 sm:gap-2.5 mb-8" role="tablist" aria-label="Days of the week">
+                    <!-- Populated dynamically with Today badge -->
+                </div>
+
+                <!-- Active Day Dashboard -->
+                <div class="velvet-card rounded-3xl p-6 sm:p-9 border border-roseGlow/30 space-y-8">
+                    <!-- Day Header Banner -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
+                                <span id="weekly-day-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-roseGlow/20 text-roseGlow border border-roseGlow/35">
+                                    Today's Special
+                                </span>
+                                <span id="weekly-vibe-tag" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-warmCoral border border-white/10">
+                                    Vibe
+                                </span>
+                            </div>
+                            <h3 id="weekly-day-title" class="font-serif text-2xl sm:text-4xl font-bold text-softCream"></h3>
+                            <p id="weekly-day-subtitle" class="text-sm sm:text-base text-softCream/70 mt-1"></p>
+                        </div>
+                        <button id="jump-today-btn" type="button" class="self-start sm:self-center shrink-0 px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 hover:bg-roseGlow/20 border border-white/15 hover:border-roseGlow/50 text-softCream transition-colors">
+                            Jump to Today ♥
+                        </button>
+                    </div>
+
+                    <!-- Morning / Afternoon / Night Personal Check-In -->
+                    <div class="rounded-2xl bg-midnight/75 border border-roseGlow/20 p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                            <div>
+                                <p class="text-xs uppercase tracking-widest text-warmCoral font-semibold">Right Now Check-In</p>
+                                <p class="text-xs text-softCream/55 mt-0.5">Tap a time of day for a different message from me.</p>
+                            </div>
+                            <div class="flex items-center gap-2" role="tablist" aria-label="Time of day">
+                                <button type="button" data-tod="morning" class="tod-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-softCream/75 hover:text-softCream transition-colors">Morning</button>
+                                <button type="button" data-tod="afternoon" class="tod-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-softCream/75 hover:text-softCream transition-colors">Afternoon</button>
+                                <button type="button" data-tod="night" class="tod-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold border border-white/10 bg-white/5 text-softCream/75 hover:text-softCream transition-colors">Night</button>
+                            </div>
+                        </div>
+                        <p id="weekly-tod-message" class="font-serif italic text-lg sm:text-xl text-softCream/95 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Main 2-Column Content: Letter of the Day + Affirmations & Date Idea -->
+                    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                        <!-- Daily Letter (3 cols) -->
+                        <div class="lg:col-span-3 rounded-2xl bg-gradient-to-br from-[#24132b] to-[#150c1c] border border-roseGlow/25 p-6 flex flex-col justify-between">
+                            <div>
+                                <span class="text-xs uppercase tracking-widest text-roseGlow font-semibold">Daily Love Note</span>
+                                <h4 id="weekly-letter-heading" class="font-serif text-xl sm:text-2xl text-softCream mt-1.5 mb-4"></h4>
+                                <p id="weekly-letter-body" class="text-sm sm:text-base text-softCream/85 leading-relaxed font-light"></p>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                                <span class="text-warmCoral font-medium">Soundtrack Mood: <span id="weekly-song-vibe" class="text-softCream/85 font-normal"></span></span>
+                            </div>
+                        </div>
+
+                        <!-- 3 Daily Reminders / Affirmations (2 cols) -->
+                        <div class="lg:col-span-2 rounded-2xl bg-midnight/70 border border-white/10 p-6">
+                            <span class="text-xs uppercase tracking-widest text-warmCoral font-semibold">3 Things to Remember Today</span>
+                            <ul id="weekly-affirmations" class="mt-4 space-y-3.5"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Date Idea + Interactive Love Coupon -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Date / Activity Idea -->
+                        <div class="rounded-2xl bg-midnight/70 border border-warmCoral/25 p-6 flex flex-col justify-between">
+                            <div>
+                                <span class="text-xs uppercase tracking-widest text-warmCoral font-semibold">Our Idea for Today</span>
+                                <h4 id="weekly-date-title" class="font-serif text-xl text-softCream mt-1.5 mb-2.5"></h4>
+                                <p id="weekly-date-desc" class="text-sm text-softCream/80 leading-relaxed"></p>
+                            </div>
+                            <div class="mt-5 pt-4 border-t border-white/10">
+                                <p class="text-xs uppercase tracking-wider text-roseGlow/90 font-semibold mb-1">Tonight's Goodnight Whisper</p>
+                                <p id="weekly-goodnight" class="font-serif italic text-sm sm:text-base text-softCream/85"></p>
+                            </div>
+                        </div>
+
+                        <!-- Redeemable Daily Love Coupon -->
+                        <div class="coupon-card relative rounded-2xl border-2 border-dashed border-roseGlow/45 p-6 flex flex-col justify-between overflow-hidden">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs uppercase tracking-widest text-roseGlow font-semibold">Official Love Coupon</span>
+                                    <span id="weekly-coupon-code" class="text-[11px] font-mono text-softCream/55"></span>
+                                </div>
+                                <h4 id="weekly-coupon-title" class="font-serif text-xl sm:text-2xl text-softCream mb-2"></h4>
+                                <p id="weekly-coupon-desc" class="text-sm text-softCream/80 leading-relaxed"></p>
+                            </div>
+
+                            <div class="mt-5 flex items-center justify-between gap-3">
+                                <button id="claim-coupon-btn" type="button" class="w-full px-5 py-3 rounded-xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold text-sm hover:opacity-95 transition-opacity">
+                                    Claim This Coupon ♥
+                                </button>
+                            </div>
+
+                            <div id="coupon-claimed-stamp" class="hidden pointer-events-none absolute bottom-16 right-4 px-3 py-1 rounded-lg border-2 border-emerald-400 text-emerald-300 text-xs font-bold uppercase tracking-widest bg-midnight/90 coupon-stamp">
+                                Claimed ♥
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Daily Self-Care & Love Checklist -->
+                    <div class="rounded-2xl bg-midnight/65 border border-white/10 p-5 sm:p-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <span class="text-xs uppercase tracking-widest text-warmCoral font-semibold">Bella's Daily Little Checklist</span>
+                                <p class="text-xs text-softCream/55 mt-0.5">Tap each item as you do it today ♥</p>
+                            </div>
+                            <span id="weekly-checklist-count" class="text-xs font-semibold text-roseGlow">0 / 4 Done</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mb-4">
+                            <div id="weekly-checklist-bar" class="h-full rounded-full bg-gradient-to-r from-roseGlow to-warmCoral origin-left transition-transform duration-300" style="transform: scaleX(0);"></div>
+                        </div>
+                        <div id="weekly-checklist-items" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Private Two-Way Messaging Section for Bella & Me -->
         <section id="messages" class="py-20 sm:py-28 px-4 sm:px-6">
             <div class="max-w-3xl mx-auto reveal">
@@ -444,14 +622,14 @@
                     </div>
 
                     <!-- Message Input Form -->
-                    <form id="message-form" class="p-4 sm:p-5 bg-velvet/90 flex items-center gap-3">
+                    <form id="message-form" class="p-4 sm:p-5 bg-velvet/90 flex items-center gap-2.5 sm:gap-3">
                         <input
                             id="message-input"
                             type="text"
                             maxlength="400"
                             placeholder="Write a sweet message..."
                             autocomplete="off"
-                            class="flex-1 px-4 py-3 rounded-2xl bg-midnight/90 border border-white/15 focus:border-roseGlow focus:outline-none text-sm sm:text-base text-softCream placeholder-softCream/40"
+                            class="min-w-0 flex-1 px-4 py-3 rounded-2xl bg-midnight/90 border border-white/15 focus:border-roseGlow focus:outline-none text-sm sm:text-base text-softCream placeholder-softCream/40"
                         />
                         <button
                             id="send-message-btn"
@@ -463,9 +641,14 @@
                     </form>
 
                     <!-- Connection / User ID Info -->
-                    <div class="px-5 py-2.5 bg-midnight/80 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-softCream/45">
+                    <div class="px-5 py-3 bg-midnight/80 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-softCream/50">
                         <span id="chat-helper-note">Global live chat &amp; hearts sync automatically between both of you.</span>
-                        <span id="user-id-display" class="font-mono"></span>
+                        <div class="flex items-center gap-2">
+                            <button id="copy-me-link-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-roseGlow/20 text-softCream/75 hover:text-softCream border border-white/10 transition-colors">
+                                Copy My Link (?me=1)
+                            </button>
+                            <span id="user-id-display" class="font-mono"></span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -857,11 +1040,15 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, addDoc, collection, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Optional: Paste a Firebase web app config here if you want permanent multi-month history on GitHub Pages.
-        // When left as null on GitHub Pages, the site automatically uses the free zero-config global live relay below!
+        // =========================================================================
+        // 1. CONFIGURATION & APPLICATION STATE
+        // =========================================================================
+
+        // Optional: Paste a Firebase web app config here for long-term history on GitHub Pages.
+        // When null, the site automatically uses the free zero-config Global Live Relay.
         const GITHUB_FIREBASE_CONFIG = null;
 
-        // Unique global channel shared automatically between your device and Bella's device on GitHub Pages
+        // Shared global channel for live hearts, messages, and daily coupon claims
         const GLOBAL_LIVE_CHANNEL = 'for-bella-fluffytigerclaw-83924b';
         const NTFY_BASE_URL = `https://ntfy.sh/${GLOBAL_LIVE_CHANNEL}`;
 
@@ -869,22 +1056,276 @@
         let db = null;
         let auth = null;
         let currentUser = null;
-        let syncMode = 'relay'; // 'firestore' in preview/configured mode, 'relay' on GitHub Pages
+        let syncMode = 'relay'; // 'firestore' | 'relay'
         let liveEventSource = null;
+        let relayPollIntervalId = null;
+        let hasBooted = false;
         const seenEventIds = new Set();
 
-        // Automatically pick "Me" if the URL contains ?me=1 or ?role=me, otherwise default to "Bella"
+        // Batch rapid heart taps to avoid rate-limiting while updating UI instantly
+        let pendingHeartBatch = { Bella: 0, Me: 0 };
+        let heartFlushTimer = null;
+
+        // Automatically pick "Me" when opened with ?me=1 or ?role=me; default to "Bella"
         const urlParams = new URLSearchParams(window.location.search);
         let currentRole = (urlParams.get('me') === '1' || (urlParams.get('role') || '').toLowerCase() === 'me')
             ? 'Me'
             : 'Bella';
 
-        // In-memory state kept in sync globally across devices
-        let heartState = { total: 0, bella: 0, me: 0, lastSender: '' };
+        // In-memory synced state
+        const heartState = { total: 0, bella: 0, me: 0, lastSender: '' };
         let messagesList = [];
 
+        // =========================================================================
+        // 2. EVERY DAY OF THE WEEK DATA FOR BELLA (SUNDAY = 0 ... SATURDAY = 6)
+        // =========================================================================
+        const WEEKLY_DATA = [
+            {
+                dayIndex: 0,
+                short: 'Sun',
+                name: 'Sunday',
+                vibe: 'Cozy Reset & Forever Vibes',
+                title: 'Slow Sunday, Sweet Bella',
+                subtitle: 'A quiet, warm day to rest your heart and soak up all the love you deserve.',
+                tod: {
+                    morning: "Good morning, Bella. No rushing today—stay wrapped up a little longer, breathe slow, and know I'm already smiling just thinking about you.",
+                    afternoon: "Hope your Sunday afternoon feels soft and peaceful. Remember you don't have to earn rest—you deserve cozy hours just as you are.",
+                    night: "Before the new week begins, I want you to fall asleep completely certain of one thing: you are deeply loved, safe, and never alone."
+                },
+                letterHeading: "Why Sundays Remind Me of You",
+                letterBody: "You feel like the very best part of a Sunday—warm, peaceful, and like home. Whenever life gets chaotic or noisy, just talking to you slows everything down and reminds me what actually matters. Thank you for being my calm, my comfort, and my favorite way to spend every quiet hour.",
+                songVibe: "Soft acoustic guitars, warm blankets, and slow dancing in the kitchen.",
+                affirmations: [
+                    "You are allowed to rest completely without feeling guilty.",
+                    "Everything you did this past week was more than enough.",
+                    "Having you in my life makes every upcoming week something I look forward to."
+                ],
+                dateTitle: "Cozy Blanket Fort & Comfort Food",
+                dateDesc: "Pick our favorite comfort food, throw on a movie we both love, and spend the evening recharging side by side with zero alarms to worry about.",
+                goodnight: "Close your eyes, Bella—tomorrow is going to be bright, and I'm cheering for you from the very first minute.",
+                couponCode: "SUN-COZY-01",
+                couponTitle: "Ultimate Cozy Sunday Pass",
+                couponDesc: "Redeem for your choice of comfort snacks, endless cuddles, and total control of the TV remote all evening.",
+                checklist: [
+                    "Drink a big glass of water",
+                    "Do one relaxing thing just for yourself",
+                    "Put your phone down for 15 peaceful minutes",
+                    "Send me a heart or say hi ♥"
+                ]
+            },
+            {
+                dayIndex: 1,
+                short: 'Mon',
+                name: 'Monday',
+                vibe: 'Fresh Start & Motivation',
+                title: 'Happy Monday, My Favorite Person',
+                subtitle: 'Mondays can be loud and tiring, so here is a pocket full of love to carry with you.',
+                tod: {
+                    morning: "Good morning, Bella! Deep breath—you are stronger, smarter, and more capable than anything Monday tries to throw at you. I'm in your corner all day.",
+                    afternoon: "You made it past Monday morning! Take a quick stretch, drop your shoulders, and remember I'm proud of you already.",
+                    night: "Monday is officially in the books! You handled today with so much grace. Come unwind and tell me all about how it went."
+                },
+                letterHeading: "A Little Extra Strength for Monday",
+                letterBody: "If Monday feels heavy, borrow some of my energy today. Even when the week starts fast and your to-do list looks long, you never have to carry everything alone. I admire how hard you try, how much you care, and how effortlessly you brighten the spaces you walk into. One step at a time, Bella—I'm right behind you.",
+                songVibe: "Warm upbeat indie pop and iced coffee sunlight.",
+                affirmations: [
+                    "You don't have to finish everything at once—just one small step is a win.",
+                    "Your smile makes everyone's Monday noticeably better.",
+                    "No matter how busy today gets, you are my #1 priority."
+                ],
+                dateTitle: "Monday Pick-Me-Up Treat Run",
+                dateDesc: "Turn the hardest day of the week into a mini celebration—grab your favorite drink or sweet treat and take a slow walk talking about our week.",
+                goodnight: "You survived Monday and looked amazing doing it. Sleep tight, sweetheart.",
+                couponCode: "MON-BOOST-02",
+                couponTitle: "Free Favorite Drink + Shoulder Rub",
+                couponDesc: "Redeem on any Monday (or whenever!) for your go-to coffee, tea, or smoothie plus a long stress-melting massage.",
+                checklist: [
+                    "Eat something nourishing today",
+                    "Take 3 slow, deep breaths",
+                    "Give yourself credit for one thing you handled",
+                    "Tell me one thing about your day ♥"
+                ]
+            },
+            {
+                dayIndex: 2,
+                short: 'Tue',
+                name: 'Tuesday',
+                vibe: 'Little Reminders & Warmth',
+                title: 'Thinking of You This Tuesday',
+                subtitle: 'Tuesdays are underrated—so I wanted to make yours feel extra appreciated.',
+                tod: {
+                    morning: "Good morning, Bella ♥ Just a random Tuesday reminder that I think you are the prettiest, kindest, most wonderful girl in the world.",
+                    afternoon: "Tuesday afternoon check-in: Have you smiled yet today? Because just imagining your laugh right now made me grin.",
+                    night: "Another day down, and I still can't get over how lucky I am to call you mine. Rest up well tonight, Bella."
+                },
+                letterHeading: "Loving You on Ordinary Tuesdays",
+                letterBody: "Anyone can make a big deal out of holidays, but my favorite thing about loving you is how magical you make ordinary Tuesdays. It's the random texts in the middle of the day, hearing your voice after a regular afternoon, and realizing I wouldn't trade our simple moments for anything on earth.",
+                songVibe: "Dreamy lo-fi beats and golden afternoon light.",
+                affirmations: [
+                    "You are genuinely one of the kindest souls anyone could ever meet.",
+                    "Even on ordinary days, you are extraordinary to me.",
+                    "Your voice is still my absolute favorite sound."
+                ],
+                dateTitle: "Sunset Walk & Random Deep Talks",
+                dateDesc: "No fancy plans needed—just us walking together, holding hands, sharing music, and talking about everything and nothing.",
+                goodnight: "Dream sweet tonight, Bella. Thank you for making an ordinary Tuesday feel special.",
+                couponCode: "TUE-HUG-03",
+                couponTitle: "Guilt-Free Vent + Unlimited Hugs",
+                couponDesc: "Redeem whenever you just want to talk it all out while I listen 100%, agree with you, and hold you tight.",
+                checklist: [
+                    "Hydrate and stretch your shoulders",
+                    "Listen to a song that makes you happy",
+                    "Remember at least 3 things you love about yourself",
+                    "Read a random reason in the Reasons section ♥"
+                ]
+            },
+            {
+                dayIndex: 3,
+                short: 'Wed',
+                name: 'Wednesday',
+                vibe: 'Midweek Hug & Recharge',
+                title: 'Happy Halfway Day, Bella',
+                subtitle: 'We are halfway through the week—here is a big midweek hug just for you.',
+                tod: {
+                    morning: "Happy Wednesday, Bella! Halfway to the weekend, and 100% of the way to my heart. You've got this today!",
+                    afternoon: "Midweek energy slump? Let this be your official refill: I adore you, I'm so proud of you, and I can't wait to see you.",
+                    night: "Half the week conquered! Wrap up cozy tonight—you're doing so much better than you think you are."
+                },
+                letterHeading: "Your Midweek Reminder",
+                letterBody: "Wednesdays are right in the middle—sometimes you're already tired from the start of the week, and the weekend still feels a couple days away. So I want to pause right here and tell you: I see how much effort you put into everything you do. You deserve softness, laughter, and someone reminding you every single day how deeply cherished you are.",
+                songVibe: "Feel-good throwback favorites you can sing along to in the car.",
+                affirmations: [
+                    "You have already made it through half the week—be proud of yourself!",
+                    "You are allowed to take a breather whenever you need one.",
+                    "I love you more today than yesterday, and less than tomorrow."
+                ],
+                dateTitle: "Midweek Dessert & Laughs",
+                dateDesc: "Break up the week with ice cream, warm cookies, or a late-night snack run and a funny show that makes you laugh until your cheeks hurt.",
+                goodnight: "Halfway there, gorgeous. Let your mind rest easy tonight—I love you endlessly.",
+                couponCode: "WED-SWEET-04",
+                couponTitle: "Surprise Midweek Sweet Treat",
+                couponDesc: "Redeem for your favorite dessert, candy, or bakery treat delivered straight to you with zero questions asked.",
+                checklist: [
+                    "Take a real break away from screens",
+                    "Drink some water or warm tea",
+                    "Laugh at something silly today",
+                    "Leave a little note in Our Messages ♥"
+                ]
+            },
+            {
+                dayIndex: 4,
+                short: 'Thu',
+                name: 'Thursday',
+                vibe: 'Gratitude & Almost There',
+                title: 'Thankful for You Thursday',
+                subtitle: 'Friday is right around the corner—and today is all about how grateful I am for you.',
+                tod: {
+                    morning: "Good morning, Bella! Thursday means we're almost at the weekend. Hope today surprises you with little moments that make you smile.",
+                    afternoon: "Quick Thursday pause just to say thank you—for your patience, your warmth, your humor, and for being completely yourself.",
+                    night: "One more sleep until Friday! Put your feet up tonight and let me remind you how incredible you are."
+                },
+                letterHeading: "All the Reasons I'm Grateful for You",
+                letterBody: "If someone asked me what I'm most thankful for, it wouldn't even take a second to answer—it's you, Bella. I'm grateful for the way you care about the smallest details, the way you make me want to be the best version of myself, and the way my whole heart lights up every time your name pops up on my phone.",
+                songVibe: "Warm R&B and sunset drive playlists.",
+                affirmations: [
+                    "You bring so much genuine light into the lives of everyone around you.",
+                    "You are smart, capable, and braver than you realize.",
+                    "I am endlessly grateful that out of everyone in the world, I found you."
+                ],
+                dateTitle: "Cook Dinner or Takeout Picnic",
+                dateDesc: "Put on our favorite playlist, cook something fun together (or order our favorite takeout), and eat like it's a mini vacation.",
+                goodnight: "Sleep well, Bella. Tomorrow is Friday, and I love you more than words can hold.",
+                couponCode: "THU-CHILL-05",
+                couponTitle: "Zero-Stress Helper Pass",
+                couponDesc: "Redeem whenever you have a task, chore, or errand you don't want to deal with—I'll handle it while you relax!",
+                checklist: [
+                    "Check one tiny nagging thing off your list",
+                    "Wear or do something that makes you feel confident",
+                    "Drink plenty of water today",
+                    "Test the Love Meter until it breaks ♥"
+                ]
+            },
+            {
+                dayIndex: 5,
+                short: 'Fri',
+                name: 'Friday',
+                vibe: 'Celebration & Date Night Energy',
+                title: 'Happy Friday, Gorgeous!',
+                subtitle: 'You made it through the whole week—now it is officially time to celebrate you.',
+                tod: {
+                    morning: "Happy Friday, Bella!! You made it! Let's breeze through today so we can kick off the weekend right.",
+                    afternoon: "Countdown to weekend mode is officially on! Hope your Friday is glowing as brightly as your smile.",
+                    night: "Friday night is here! Whether we're going out or staying in cozy pajamas, anywhere with you is my favorite place to be."
+                },
+                letterHeading: "Celebrating You Every Friday",
+                letterBody: "You worked hard all week, and I hope you feel proud of every single step you took—even the quiet ones nobody else saw. Fridays always feel extra exciting to me because they mean more time with you, more laughter, more late-night talks, and making new memories I'll treasure forever.",
+                songVibe: "Upbeat night-drive anthems and dancing-in-the-living-room energy.",
+                affirmations: [
+                    "You crushed this week and deserve every bit of joy coming your way.",
+                    "You look stunning—yes, even in comfy sweats.",
+                    "Every weekend is 1000x better because I get to share it with you."
+                ],
+                dateTitle: "Friday Movie Marathon & Feast",
+                dateDesc: "Your pick of movies, your pick of takeout or homemade snacks, phones on silent, and pure cozy date-night magic.",
+                goodnight: "What a week! Sleep in as late as you want tomorrow, Bella—sweet dreams ♥",
+                couponCode: "FRI-DATE-06",
+                couponTitle: "Full Friday Date-Night Control",
+                couponDesc: "You pick the food, the movie, the music, and the vibe—and I'm happily 100% along for the ride.",
+                checklist: [
+                    "Celebrate finishing the week!",
+                    "Put on your comfiest or favorite outfit",
+                    "Treat yourself to something you love",
+                    "Send a celebratory heart burst ♥"
+                ]
+            },
+            {
+                dayIndex: 6,
+                short: 'Sat',
+                name: 'Saturday',
+                vibe: 'Slow Mornings & Adventures',
+                title: 'Sweet Saturday With You',
+                subtitle: 'No rush, big smiles, and a whole day wide open for fun and laughter.',
+                tod: {
+                    morning: "Good morning, Bella ♥ Happy Saturday! Take your time waking up—I hope today is full of sunshine, good food, and big laughs.",
+                    afternoon: "Saturday afternoon reminder: out of all the adventures in the world, you are still my favorite one.",
+                    night: "Hope today gave you a hundred reasons to smile. Thank you for being my best friend and the love of my life."
+                },
+                letterHeading: "Making Memories Every Saturday",
+                letterBody: "Saturdays are made for doing whatever makes your heart happy—exploring somewhere new, laughing over silly errands, taking cute photos, or just hanging out doing absolutely nothing at all. Honestly, it never even matters what's on the schedule, because being beside you turns every single Saturday into a favorite memory.",
+                songVibe: "Windows-down sunshine road trip favorites.",
+                affirmations: [
+                    "You deserve a life overflowing with laughter and adventure.",
+                    "Being around you is the easiest, happiest feeling in the world.",
+                    "I fall a little more in love with you every single week."
+                ],
+                dateTitle: "Spontaneous Mini-Adventure",
+                dateDesc: "Pick a cute coffee shop, park, bookstore, or scenic spot we haven't tried yet, grab treats, and make a whole afternoon of it.",
+                goodnight: "Rest easy after a wonderful Saturday, Bella. Always yours, tonight and every night.",
+                couponCode: "SAT-ADV-07",
+                couponTitle: "Spontaneous Adventure Pass",
+                couponDesc: "Redeem anytime for a fun outing of your choice—mini road trip, cute café date, shopping stroll, or stargazing!",
+                checklist: [
+                    "Enjoy a slow, unhurried morning",
+                    "Step outside for fresh air & sunshine",
+                    "Do something fun that makes you laugh",
+                    "Tell me your favorite moment today ♥"
+                ]
+            }
+        ];
+
+        // Track active weekly state in memory (no localStorage)
+        const realTodayIndex = new Date().getDay();
+        let selectedDayIndex = realTodayIndex;
+        const currentHour = new Date().getHours();
+        let selectedTod = currentHour < 12 ? 'morning' : (currentHour < 18 ? 'afternoon' : 'night');
+        const claimedCoupons = new Set();
+        const dailyChecklistState = {}; // { dayIndex: Set<itemIndex> }
+
+        // =========================================================================
+        // 3. LIGHTWEIGHT CANVAS BACKGROUND (STARFIELD + FLOATING HEARTS)
+        // =========================================================================
         const canvas = document.getElementById('bg-canvas');
-        const ctx = canvas.getContext('2d', { alpha: true });
+        const ctx = canvas ? canvas.getContext('2d', { alpha: true }) : null;
         let width = window.innerWidth;
         let height = window.innerHeight;
         let animFrameId = null;
@@ -893,9 +1334,10 @@
         const stars = [];
         const ambientHearts = [];
         const burstParticles = [];
-        const MAX_BURST_PARTICLES = 20;
+        const MAX_BURST_PARTICLES = 24;
 
         function resizeCanvas() {
+            if (!canvas) return;
             width = window.innerWidth;
             height = window.innerHeight;
             canvas.width = width;
@@ -947,7 +1389,7 @@
         }
 
         function spawnHeartBurst(x, y, count = 6) {
-            if (calmMode) return;
+            if (calmMode || !ctx) return;
             const palette = ['#ff5c8a', '#ff8fa3', '#fff5f7'];
             const allowed = Math.min(count, MAX_BURST_PARTICLES - burstParticles.length);
             for (let i = 0; i < allowed; i++) {
@@ -967,6 +1409,7 @@
         }
 
         function drawStaticFrame() {
+            if (!ctx) return;
             ctx.clearRect(0, 0, width, height);
             for (let i = 0; i < stars.length; i++) {
                 const s = stars[i];
@@ -978,7 +1421,7 @@
         }
 
         function animateCanvas() {
-            if (document.hidden || calmMode) {
+            if (!ctx || document.hidden || calmMode) {
                 animFrameId = null;
                 return;
             }
@@ -1022,7 +1465,7 @@
         }
 
         function startAnimation() {
-            if (!animFrameId && !document.hidden && !calmMode) {
+            if (!animFrameId && !document.hidden && !calmMode && ctx) {
                 animFrameId = requestAnimationFrame(animateCanvas);
             }
         }
@@ -1034,30 +1477,58 @@
             }
         }
 
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden) {
-                stopAnimation();
-            } else {
-                startAnimation();
-                if (syncMode === 'relay') {
-                    pollGlobalRelay();
-                    if (!liveEventSource || liveEventSource.readyState === EventSource.CLOSED) {
-                        connectGlobalRelayStream();
-                    }
-                }
-            }
-        });
+        // =========================================================================
+        // 4. UI CONTROLS & INTERACTIVE SECTIONS
+        // =========================================================================
 
-        // Subtle heart burst when clicking non-interactive background areas
+        // Toast notification helper
+        const liveToastEl = document.getElementById('live-toast');
+        const liveToastTextEl = document.getElementById('live-toast-text');
+        let toastTimer = null;
+
+        function showLiveToast(message) {
+            if (!liveToastEl || !liveToastTextEl) return;
+            liveToastTextEl.textContent = message;
+            liveToastEl.classList.remove('opacity-0', 'translate-y-3');
+            liveToastEl.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                liveToastEl.classList.add('opacity-0', 'translate-y-3');
+                liveToastEl.classList.remove('opacity-100', 'translate-y-0');
+            }, 3400);
+        }
+
+        // Copy text safely inside iFrames and GitHub Pages using document.execCommand('copy')
+        function copyTextFallback(text) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                textarea.style.left = '-9999px';
+                document.body.appendChild(textarea);
+                textarea.select();
+                textarea.setSelectionRange(0, text.length);
+                const ok = document.execCommand('copy');
+                document.body.removeChild(textarea);
+                return ok;
+            } catch (err) {
+                console.error('Copy failed:', err);
+                return false;
+            }
+        }
+
+        // Subtle heart burst on background tap
         document.addEventListener('click', (e) => {
             if (calmMode) return;
-            if (e.target.closest('button, a, input, textarea, .flip-card, #open-when-modal')) return;
+            if (e.target.closest('button, a, input, textarea, label, .flip-card, #open-when-modal')) return;
             spawnHeartBurst(e.clientX, e.clientY, 4);
         });
 
         // Calm Mode Toggle
         const calmModeBtn = document.getElementById('calm-mode-btn');
-        calmModeBtn.addEventListener('click', () => {
+        calmModeBtn?.addEventListener('click', () => {
             calmMode = !calmMode;
             document.body.classList.toggle('calm-mode', calmMode);
             calmModeBtn.setAttribute('aria-pressed', String(calmMode));
@@ -1078,12 +1549,12 @@
         const menuIconClose = document.getElementById('menu-icon-close');
 
         function setMobileMenuOpen(open) {
-            mobileMenu.classList.toggle('hidden', !open);
-            menuIconOpen.classList.toggle('hidden', open);
-            menuIconClose.classList.toggle('hidden', !open);
+            mobileMenu?.classList.toggle('hidden', !open);
+            menuIconOpen?.classList.toggle('hidden', open);
+            menuIconClose?.classList.toggle('hidden', !open);
         }
 
-        mobileMenuBtn.addEventListener('click', () => {
+        mobileMenuBtn?.addEventListener('click', () => {
             setMobileMenuOpen(mobileMenu.classList.contains('hidden'));
         });
 
@@ -1100,21 +1571,266 @@
 
         function setLetterOpen(open) {
             isLetterOpen = open;
-            envelopeBtn.classList.toggle('envelope-open', open);
-            envelopeBtn.setAttribute('aria-expanded', String(open));
-            envelopeHint.textContent = open ? 'Letter Opened ♥' : 'Click to Open';
-            letterPanel.classList.toggle('open', open);
-            if (open) {
+            envelopeBtn?.classList.toggle('envelope-open', open);
+            envelopeBtn?.setAttribute('aria-expanded', String(open));
+            if (envelopeHint) envelopeHint.textContent = open ? 'Letter Opened ♥' : 'Click to Open';
+            letterPanel?.classList.toggle('open', open);
+            if (open && envelopeBtn) {
                 const rect = envelopeBtn.getBoundingClientRect();
                 spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
             }
         }
 
-        envelopeBtn.addEventListener('click', () => setLetterOpen(!isLetterOpen));
-        closeLetterBtn.addEventListener('click', () => {
+        envelopeBtn?.addEventListener('click', () => setLetterOpen(!isLetterOpen));
+        closeLetterBtn?.addEventListener('click', () => {
             setLetterOpen(false);
-            envelopeBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            envelopeBtn?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
+
+        // =========================================================================
+        // 5. EVERY DAY OF THE WEEK ENGINE
+        // =========================================================================
+        const heroTodayTextEl = document.getElementById('hero-today-text');
+        const dayTabsEl = document.getElementById('day-tabs');
+        const weeklyDayBadgeEl = document.getElementById('weekly-day-badge');
+        const weeklyVibeTagEl = document.getElementById('weekly-vibe-tag');
+        const weeklyDayTitleEl = document.getElementById('weekly-day-title');
+        const weeklyDaySubtitleEl = document.getElementById('weekly-day-subtitle');
+        const jumpTodayBtn = document.getElementById('jump-today-btn');
+        const weeklyTodMessageEl = document.getElementById('weekly-tod-message');
+        const weeklyLetterHeadingEl = document.getElementById('weekly-letter-heading');
+        const weeklyLetterBodyEl = document.getElementById('weekly-letter-body');
+        const weeklySongVibeEl = document.getElementById('weekly-song-vibe');
+        const weeklyAffirmationsEl = document.getElementById('weekly-affirmations');
+        const weeklyDateTitleEl = document.getElementById('weekly-date-title');
+        const weeklyDateDescEl = document.getElementById('weekly-date-desc');
+        const weeklyGoodnightEl = document.getElementById('weekly-goodnight');
+        const weeklyCouponCodeEl = document.getElementById('weekly-coupon-code');
+        const weeklyCouponTitleEl = document.getElementById('weekly-coupon-title');
+        const weeklyCouponDescEl = document.getElementById('weekly-coupon-desc');
+        const claimCouponBtn = document.getElementById('claim-coupon-btn');
+        const couponClaimedStampEl = document.getElementById('coupon-claimed-stamp');
+        const weeklyChecklistCountEl = document.getElementById('weekly-checklist-count');
+        const weeklyChecklistBarEl = document.getElementById('weekly-checklist-bar');
+        const weeklyChecklistItemsEl = document.getElementById('weekly-checklist-items');
+
+        // Display Mon -> Sun order so the week feels natural
+        const DISPLAY_DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+        function renderDayTabs() {
+            if (!dayTabsEl) return;
+            dayTabsEl.innerHTML = '';
+
+            DISPLAY_DAY_ORDER.forEach((dayIdx) => {
+                const day = WEEKLY_DATA[dayIdx];
+                const isToday = dayIdx === realTodayIndex;
+                const isSelected = dayIdx === selectedDayIndex;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.role = 'tab';
+                btn.setAttribute('aria-selected', String(isSelected));
+                btn.className = `day-tab-btn relative min-w-[4.5rem] sm:min-w-0 px-2.5 py-3 rounded-2xl border text-center flex flex-col items-center justify-center gap-0.5 ${
+                    isSelected
+                        ? 'active'
+                        : 'bg-velvet/90 border-white/10 text-softCream/80 hover:border-roseGlow/50 hover:text-softCream'
+                }`;
+
+                const label = document.createElement('span');
+                label.className = 'text-xs sm:text-sm font-bold tracking-wide';
+                label.textContent = day.short;
+                btn.appendChild(label);
+
+                if (isToday) {
+                    const dot = document.createElement('span');
+                    dot.className = `text-[10px] font-semibold uppercase tracking-wider ${isSelected ? 'text-softCream/95' : 'text-roseGlow'}`;
+                    dot.textContent = 'Today ♥';
+                    btn.appendChild(dot);
+                } else {
+                    const sub = document.createElement('span');
+                    sub.className = `text-[10px] ${isSelected ? 'text-softCream/85' : 'text-softCream/45'}`;
+                    sub.textContent = claimedCoupons.has(day.couponCode) ? 'Claimed' : 'Open';
+                    btn.appendChild(sub);
+                }
+
+                btn.addEventListener('click', () => {
+                    selectedDayIndex = dayIdx;
+                    renderDayTabs();
+                    renderSelectedDay();
+                });
+
+                dayTabsEl.appendChild(btn);
+            });
+        }
+
+        function renderTodTabs(day) {
+            document.querySelectorAll('.tod-tab-btn').forEach((btn) => {
+                const isActive = btn.dataset.tod === selectedTod;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-selected', String(isActive));
+            });
+            if (weeklyTodMessageEl) {
+                weeklyTodMessageEl.textContent = `"${day.tod[selectedTod]}"`;
+            }
+        }
+
+        function renderDailyChecklist(day) {
+            if (!weeklyChecklistItemsEl) return;
+            if (!dailyChecklistState[day.dayIndex]) {
+                dailyChecklistState[day.dayIndex] = new Set();
+            }
+            const checkedSet = dailyChecklistState[day.dayIndex];
+            const total = day.checklist.length;
+            const doneCount = checkedSet.size;
+
+            if (weeklyChecklistCountEl) {
+                weeklyChecklistCountEl.textContent = doneCount === total
+                    ? `All ${total} Done! Proud of you ♥`
+                    : `${doneCount} / ${total} Done`;
+            }
+            if (weeklyChecklistBarEl) {
+                weeklyChecklistBarEl.style.transform = `scaleX(${total > 0 ? doneCount / total : 0})`;
+            }
+
+            weeklyChecklistItemsEl.innerHTML = '';
+            day.checklist.forEach((itemText, idx) => {
+                const isChecked = checkedSet.has(idx);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full text-left px-4 py-3 rounded-xl border flex items-center gap-3 transition-colors ${
+                    isChecked
+                        ? 'bg-roseGlow/15 border-roseGlow/50 text-softCream'
+                        : 'bg-velvet/70 border-white/10 text-softCream/80 hover:border-roseGlow/35'
+                }`;
+
+                const box = document.createElement('span');
+                box.className = `shrink-0 w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold border ${
+                    isChecked
+                        ? 'bg-roseGlow border-roseGlow text-softCream'
+                        : 'border-white/25 text-transparent'
+                }`;
+                box.textContent = '✓';
+
+                const textSpan = document.createElement('span');
+                textSpan.className = `text-xs sm:text-sm ${isChecked ? 'line-through text-softCream/75' : ''}`;
+                textSpan.textContent = itemText;
+
+                btn.appendChild(box);
+                btn.appendChild(textSpan);
+
+                btn.addEventListener('click', (e) => {
+                    if (checkedSet.has(idx)) {
+                        checkedSet.delete(idx);
+                    } else {
+                        checkedSet.add(idx);
+                        const rect = btn.getBoundingClientRect();
+                        spawnHeartBurst(rect.left + rect.width / 2, rect.top, checkedSet.size === total ? 12 : 4);
+                        if (checkedSet.size === total) {
+                            showLiveToast(`You finished your ${day.name} checklist, Bella! ♥`);
+                        }
+                    }
+                    renderDailyChecklist(day);
+                });
+
+                weeklyChecklistItemsEl.appendChild(btn);
+            });
+        }
+
+        function renderSelectedDay() {
+            const day = WEEKLY_DATA[selectedDayIndex];
+            if (!day) return;
+
+            const isToday = day.dayIndex === realTodayIndex;
+            if (weeklyDayBadgeEl) {
+                weeklyDayBadgeEl.textContent = isToday ? `Today • ${day.name}` : day.name;
+            }
+            if (weeklyVibeTagEl) weeklyVibeTagEl.textContent = day.vibe;
+            if (weeklyDayTitleEl) weeklyDayTitleEl.textContent = day.title;
+            if (weeklyDaySubtitleEl) weeklyDaySubtitleEl.textContent = day.subtitle;
+            if (jumpTodayBtn) jumpTodayBtn.classList.toggle('hidden', isToday);
+
+            renderTodTabs(day);
+
+            if (weeklyLetterHeadingEl) weeklyLetterHeadingEl.textContent = day.letterHeading;
+            if (weeklyLetterBodyEl) weeklyLetterBodyEl.textContent = day.letterBody;
+            if (weeklySongVibeEl) weeklySongVibeEl.textContent = day.songVibe;
+
+            if (weeklyAffirmationsEl) {
+                weeklyAffirmationsEl.innerHTML = '';
+                day.affirmations.forEach((aff, idx) => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-start gap-3 text-sm text-softCream/88 leading-relaxed';
+
+                    const badge = document.createElement('span');
+                    badge.className = 'shrink-0 w-6 h-6 rounded-full bg-roseGlow/20 text-roseGlow flex items-center justify-center text-xs font-bold mt-0.5';
+                    badge.textContent = String(idx + 1);
+
+                    const text = document.createElement('span');
+                    text.textContent = aff;
+
+                    li.appendChild(badge);
+                    li.appendChild(text);
+                    weeklyAffirmationsEl.appendChild(li);
+                });
+            }
+
+            if (weeklyDateTitleEl) weeklyDateTitleEl.textContent = day.dateTitle;
+            if (weeklyDateDescEl) weeklyDateDescEl.textContent = day.dateDesc;
+            if (weeklyGoodnightEl) weeklyGoodnightEl.textContent = `"${day.goodnight}"`;
+
+            // Coupon state
+            const isClaimed = claimedCoupons.has(day.couponCode);
+            if (weeklyCouponCodeEl) weeklyCouponCodeEl.textContent = day.couponCode;
+            if (weeklyCouponTitleEl) weeklyCouponTitleEl.textContent = day.couponTitle;
+            if (weeklyCouponDescEl) weeklyCouponDescEl.textContent = day.couponDesc;
+            if (couponClaimedStampEl) couponClaimedStampEl.classList.toggle('hidden', !isClaimed);
+            if (claimCouponBtn) {
+                claimCouponBtn.textContent = isClaimed ? 'Coupon Claimed ♥ (Sent to Chat!)' : 'Claim This Coupon ♥';
+                claimCouponBtn.disabled = isClaimed;
+                claimCouponBtn.classList.toggle('opacity-70', isClaimed);
+                claimCouponBtn.classList.toggle('cursor-not-allowed', isClaimed);
+            }
+
+            renderDailyChecklist(day);
+        }
+
+        document.querySelectorAll('.tod-tab-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                selectedTod = btn.dataset.tod || 'morning';
+                renderTodTabs(WEEKLY_DATA[selectedDayIndex]);
+            });
+        });
+
+        jumpTodayBtn?.addEventListener('click', () => {
+            selectedDayIndex = realTodayIndex;
+            renderDayTabs();
+            renderSelectedDay();
+        });
+
+        claimCouponBtn?.addEventListener('click', () => {
+            const day = WEEKLY_DATA[selectedDayIndex];
+            if (!day || claimedCoupons.has(day.couponCode)) return;
+            claimedCoupons.add(day.couponCode);
+            renderSelectedDay();
+            renderDayTabs();
+
+            const rect = claimCouponBtn.getBoundingClientRect();
+            spawnHeartBurst(rect.left + rect.width / 2, rect.top, 14);
+            showLiveToast(`Claimed: ${day.couponTitle} ♥`);
+
+            // Share the coupon claim to Our Messages so you see it live on your device!
+            sendMessage(`🎟️ Claimed ${day.name}'s Love Coupon: "${day.couponTitle}" ♥`);
+        });
+
+        // Update hero today link text
+        if (heroTodayTextEl) {
+            const todayObj = WEEKLY_DATA[realTodayIndex];
+            heroTodayTextEl.textContent = `Happy ${todayObj.name}, Bella ♥ • Open Today's Page →`;
+        }
+
+        // =========================================================================
+        // 6. FLIP CARDS, 25-REASON GENERATOR, LOVE METER, OPEN WHEN MODALS
+        // =========================================================================
 
         // 3D Flip Cards
         document.querySelectorAll('.flip-card').forEach((card) => {
@@ -1173,6 +1889,7 @@
         }
 
         function showCurrentReason() {
+            if (!reasonCounterEl || !reasonTextEl) return;
             reasonCounterEl.textContent = `Reason ${reasonIndex + 1} of ${shuffledReasons.length}`;
             reasonTextEl.style.opacity = '0';
             setTimeout(() => {
@@ -1181,7 +1898,7 @@
             }, 140);
         }
 
-        nextReasonBtn.addEventListener('click', () => {
+        nextReasonBtn?.addEventListener('click', () => {
             reasonIndex += 1;
             if (reasonIndex >= shuffledReasons.length) {
                 shuffleReasons();
@@ -1209,19 +1926,19 @@
         ];
         let meterStep = -1;
 
-        measureBtn.addEventListener('click', () => {
+        measureBtn?.addEventListener('click', () => {
             if (meterStep >= meterStages.length - 1) return;
             meterStep += 1;
             const stage = meterStages[meterStep];
-            meterPercentEl.textContent = stage.label;
-            meterBarEl.style.transform = `scaleX(${stage.scale})`;
-            meterStatusEl.textContent = stage.text;
+            if (meterPercentEl) meterPercentEl.textContent = stage.label;
+            if (meterBarEl) meterBarEl.style.transform = `scaleX(${stage.scale})`;
+            if (meterStatusEl) meterStatusEl.textContent = stage.text;
 
             const rect = measureBtn.getBoundingClientRect();
             if (stage.overflow) {
-                meterCard.classList.remove('animate-shake');
-                void meterCard.offsetWidth;
-                meterCard.classList.add('animate-shake');
+                meterCard?.classList.remove('animate-shake');
+                void meterCard?.offsetWidth;
+                meterCard?.classList.add('animate-shake');
                 measureBtn.textContent = 'Meter Officially Broken ♥';
                 measureBtn.disabled = true;
                 measureBtn.classList.add('opacity-75', 'cursor-not-allowed');
@@ -1231,15 +1948,17 @@
             }
         });
 
-        resetMeterBtn.addEventListener('click', () => {
+        resetMeterBtn?.addEventListener('click', () => {
             meterStep = -1;
-            meterPercentEl.textContent = '0%';
-            meterBarEl.style.transform = 'scaleX(0)';
-            meterStatusEl.textContent = 'Ready when you are, Bella. Tap below to start measuring!';
-            measureBtn.textContent = 'Measure My Love';
-            measureBtn.disabled = false;
-            measureBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-            meterCard.classList.remove('animate-shake');
+            if (meterPercentEl) meterPercentEl.textContent = '0%';
+            if (meterBarEl) meterBarEl.style.transform = 'scaleX(0)';
+            if (meterStatusEl) meterStatusEl.textContent = 'Ready when you are, Bella. Tap below to start measuring!';
+            if (measureBtn) {
+                measureBtn.textContent = 'Measure My Love';
+                measureBtn.disabled = false;
+                measureBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+            meterCard?.classList.remove('animate-shake');
         });
 
         // "Open When..." Modal Notes
@@ -1302,36 +2021,40 @@
 
         function openNoteModal(key) {
             const note = openWhenNotes[key];
-            if (!note) return;
-            modalTitleEl.textContent = note.title;
-            modalBodyEl.innerHTML = '';
-            note.paragraphs.forEach((text) => {
-                const p = document.createElement('p');
-                p.textContent = text;
-                modalBodyEl.appendChild(p);
-            });
+            if (!note || !openWhenModal) return;
+            if (modalTitleEl) modalTitleEl.textContent = note.title;
+            if (modalBodyEl) {
+                modalBodyEl.innerHTML = '';
+                note.paragraphs.forEach((text) => {
+                    const p = document.createElement('p');
+                    p.textContent = text;
+                    modalBodyEl.appendChild(p);
+                });
+            }
             openWhenModal.classList.add('active');
         }
 
         function closeNoteModal() {
-            openWhenModal.classList.remove('active');
+            openWhenModal?.classList.remove('active');
         }
 
         document.querySelectorAll('.open-when-btn').forEach((btn) => {
             btn.addEventListener('click', () => openNoteModal(btn.dataset.openWhen));
         });
-        modalCloseBtn.addEventListener('click', closeNoteModal);
-        modalDoneBtn.addEventListener('click', closeNoteModal);
-        openWhenModal.addEventListener('click', (e) => {
+        modalCloseBtn?.addEventListener('click', closeNoteModal);
+        modalDoneBtn?.addEventListener('click', closeNoteModal);
+        openWhenModal?.addEventListener('click', (e) => {
             if (e.target === openWhenModal) closeNoteModal();
         });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && openWhenModal.classList.contains('active')) {
+            if (e.key === 'Escape' && openWhenModal?.classList.contains('active')) {
                 closeNoteModal();
             }
         });
 
-        // Shared Hearts & Global Chat DOM References
+        // =========================================================================
+        // 7. GLOBAL LIVE HEARTS & MESSAGES SYNC (WITH BATCHING & AUTO-RECOVERY)
+        // =========================================================================
         const sendHeartBtn = document.getElementById('send-heart-btn');
         const totalHeartCounterEl = document.getElementById('total-heart-counter');
         const bellaHeartCounterEl = document.getElementById('bella-heart-counter');
@@ -1343,23 +2066,17 @@
         const chatSyncLabelEl = document.getElementById('chat-sync-label');
         const chatHelperNoteEl = document.getElementById('chat-helper-note');
         const userIdDisplayEl = document.getElementById('user-id-display');
+        const copyMeLinkBtn = document.getElementById('copy-me-link-btn');
         const messagesFeedEl = document.getElementById('messages-feed');
         const messageFormEl = document.getElementById('message-form');
         const messageInputEl = document.getElementById('message-input');
-        const liveToastEl = document.getElementById('live-toast');
-        const liveToastTextEl = document.getElementById('live-toast-text');
-        let toastTimer = null;
 
-        function showLiveToast(message) {
-            liveToastTextEl.textContent = message;
-            liveToastEl.classList.remove('opacity-0', 'translate-y-3');
-            liveToastEl.classList.add('opacity-100', 'translate-y-0');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                liveToastEl.classList.add('opacity-0', 'translate-y-3');
-                liveToastEl.classList.remove('opacity-100', 'translate-y-0');
-            }, 3400);
-        }
+        copyMeLinkBtn?.addEventListener('click', () => {
+            const base = `${window.location.origin}${window.location.pathname}`;
+            const myLink = `${base}?me=1`;
+            const copied = copyTextFallback(myLink);
+            showLiveToast(copied ? 'Copied your personal link (?me=1) ♥' : 'Add ?me=1 to the end of your URL!');
+        });
 
         function createEventId() {
             if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -1369,8 +2086,9 @@
         }
 
         function setSyncIndicator(state, label) {
-            syncStatusEl.textContent = label;
-            chatSyncLabelEl.textContent = label;
+            if (syncStatusEl) syncStatusEl.textContent = label;
+            if (chatSyncLabelEl) chatSyncLabelEl.textContent = label;
+            if (!syncDotEl) return;
             syncDotEl.classList.remove('bg-emerald-400', 'bg-amber-300', 'bg-roseGlow');
             if (state === 'ok') {
                 syncDotEl.classList.add('bg-emerald-400');
@@ -1391,7 +2109,9 @@
                 btn.classList.toggle('text-softCream/75', !isActive);
                 btn.classList.toggle('hover:bg-white/10', !isActive);
             });
-            messageInputEl.placeholder = `Write a sweet message as ${currentRole}...`;
+            if (messageInputEl) {
+                messageInputEl.placeholder = `Write a sweet message as ${currentRole}...`;
+            }
             renderMessages();
         }
 
@@ -1400,13 +2120,13 @@
         });
 
         function renderHeartCounts() {
-            totalHeartCounterEl.textContent = heartState.total.toLocaleString();
-            bellaHeartCounterEl.textContent = heartState.bella.toLocaleString();
-            meHeartCounterEl.textContent = heartState.me.toLocaleString();
-            if (heartState.lastSender) {
-                lastHeartNoteEl.textContent = `Last heart sent by ${heartState.lastSender} ♥`;
-            } else {
-                lastHeartNoteEl.textContent = 'Tap "Send a Heart" to send one right now ♥';
+            if (totalHeartCounterEl) totalHeartCounterEl.textContent = heartState.total.toLocaleString();
+            if (bellaHeartCounterEl) bellaHeartCounterEl.textContent = heartState.bella.toLocaleString();
+            if (meHeartCounterEl) meHeartCounterEl.textContent = heartState.me.toLocaleString();
+            if (lastHeartNoteEl) {
+                lastHeartNoteEl.textContent = heartState.lastSender
+                    ? `Last heart sent by ${heartState.lastSender} ♥`
+                    : 'Tap "Send a Heart" to send one right now ♥';
             }
         }
 
@@ -1420,6 +2140,7 @@
         }
 
         function renderMessages() {
+            if (!messagesFeedEl) return;
             const sorted = [...messagesList].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
             messagesFeedEl.innerHTML = '';
 
@@ -1455,48 +2176,29 @@
             messagesFeedEl.scrollTop = messagesFeedEl.scrollHeight;
         }
 
-        sendHeartBtn.addEventListener('click', () => {
-            const rect = sendHeartBtn.getBoundingClientRect();
-            spawnHeartBurst(rect.left + rect.width / 2, rect.top, 8);
-            sendHeart();
-        });
-
-        messageFormEl.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const text = messageInputEl.value;
-            if (!text.trim()) return;
-            messageInputEl.value = '';
-            sendMessage(text);
-        });
-
-        document.querySelectorAll('.quick-msg-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const text = btn.dataset.quickMsg || '';
-                if (text) sendMessage(text);
-            });
-        });
-
-        // Handle an incoming event from the global live relay (deduplicated by event ID)
+        // Handle deduplicated incoming event from Global Live Relay
         function handleGlobalRelayPayload(payload, isLiveArrival = false) {
             if (!payload || !payload.id || seenEventIds.has(payload.id)) return;
             seenEventIds.add(payload.id);
 
-            const isFreshRemote = isLiveArrival && (Date.now() - (payload.createdAt || 0) < 20000);
+            const isFreshRemote = isLiveArrival && (Date.now() - (payload.createdAt || 0) < 25000);
 
             if (payload.type === 'heart') {
                 const sender = payload.sender === 'Me' ? 'Me' : 'Bella';
-                heartState.total += 1;
+                const amount = Math.max(1, Math.min(500, Number(payload.count || 1)));
+                heartState.total += amount;
                 if (sender === 'Bella') {
-                    heartState.bella += 1;
+                    heartState.bella += amount;
                 } else {
-                    heartState.me += 1;
+                    heartState.me += amount;
                 }
                 heartState.lastSender = sender;
                 renderHeartCounts();
 
                 if (isFreshRemote) {
-                    showLiveToast(`${sender} just sent a heart! ♥`);
-                    spawnHeartBurst(window.innerWidth / 2, 140, 8);
+                    const label = amount > 1 ? `${sender} sent ${amount} hearts! ♥` : `${sender} just sent a heart! ♥`;
+                    showLiveToast(label);
+                    spawnHeartBurst(window.innerWidth / 2, 140, Math.min(12, 6 + amount));
                 }
             } else if (payload.type === 'chat' && typeof payload.text === 'string' && payload.text.trim()) {
                 const sender = payload.sender === 'Me' ? 'Me' : 'Bella';
@@ -1515,18 +2217,16 @@
             }
         }
 
-        // Parse a single ntfy.sh envelope object safely
         function processNtfyEnvelope(envelope, isLiveArrival = false) {
             if (!envelope || envelope.event !== 'message' || !envelope.message) return;
             try {
                 const payload = JSON.parse(envelope.message);
                 handleGlobalRelayPayload(payload, isLiveArrival);
             } catch (e) {
-                // Ignore non-JSON system or unrelated messages
+                // Ignore non-JSON relay control events
             }
         }
 
-        // Poll cached global hearts & messages via HTTPS (works even after mobile browser sleep)
         async function pollGlobalRelay() {
             try {
                 const res = await fetch(`${NTFY_BASE_URL}/json?poll=1&since=all`, { cache: 'no-store' });
@@ -1547,7 +2247,6 @@
             }
         }
 
-        // Open real-time Server-Sent Events stream so Bella's hearts & chats appear instantly
         function connectGlobalRelayStream() {
             if (liveEventSource) {
                 try { liveEventSource.close(); } catch (e) {}
@@ -1556,14 +2255,16 @@
                 liveEventSource = new EventSource(`${NTFY_BASE_URL}/sse?since=all`);
                 liveEventSource.onopen = () => {
                     setSyncIndicator('ok', 'Global live sync on ♥');
-                    chatHelperNoteEl.textContent = 'Connected globally — you and Bella see each other’s hearts & chats live ♥';
+                    if (chatHelperNoteEl) {
+                        chatHelperNoteEl.textContent = 'Connected globally — you and Bella see each other’s hearts & chats live ♥';
+                    }
                 };
                 liveEventSource.onmessage = (event) => {
                     try {
                         const envelope = JSON.parse(event.data);
                         processNtfyEnvelope(envelope, true);
                     } catch (e) {
-                        // Ignore keepalive or invalid JSON
+                        // Ignore keepalive frames
                     }
                 };
                 liveEventSource.onerror = () => {
@@ -1573,121 +2274,80 @@
                 console.error('EventSource init error:', err);
                 setSyncIndicator('offline', 'Tap Refresh to sync');
             }
+
+            // Mobile Safari safety net: gently poll every 25s while visible in case SSE sleeps
+            if (!relayPollIntervalId) {
+                relayPollIntervalId = setInterval(() => {
+                    if (!document.hidden && syncMode === 'relay') {
+                        pollGlobalRelay();
+                    }
+                }, 25000);
+            }
         }
 
-        // Publish a heart or message to the global live relay (plain POST avoids CORS preflight issues)
         async function publishToGlobalRelay(payload) {
             try {
                 const res = await fetch(NTFY_BASE_URL, {
                     method: 'POST',
                     body: JSON.stringify(payload)
                 });
-                if (!res.ok) {
-                    throw new Error(`HTTP ${res.status}`);
-                }
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 setSyncIndicator('ok', 'Global live sync on ♥');
             } catch (err) {
                 console.error('Global relay publish error:', err);
-                setSyncIndicator('offline', 'Send retry needed');
+                setSyncIndicator('offline', 'Tap Refresh to retry');
             }
         }
 
-        // Connect to real-time cloud backend (Firestore in Preview/configured mode, or zero-config Global Relay on GitHub Pages)
-        async function initRealtimeBackend() {
-            let firebaseConfig = null;
-            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                try {
-                    firebaseConfig = JSON.parse(__firebase_config);
-                } catch (e) {
-                    firebaseConfig = null;
-                }
-            } else if (GITHUB_FIREBASE_CONFIG) {
-                firebaseConfig = GITHUB_FIREBASE_CONFIG;
-            }
+        // Flush any batched rapid heart taps cleanly to Firestore or Global Relay
+        async function flushHeartBatch() {
+            clearTimeout(heartFlushTimer);
+            heartFlushTimer = null;
 
-            if (!firebaseConfig) {
-                syncMode = 'relay';
-                setSyncIndicator('syncing', 'Connecting global sync...');
-                await pollGlobalRelay();
-                connectGlobalRelayStream();
-                return;
-            }
+            const rolesToFlush = ['Bella', 'Me'];
+            for (const sender of rolesToFlush) {
+                const count = pendingHeartBatch[sender];
+                if (count <= 0) continue;
+                pendingHeartBatch[sender] = 0;
 
-            syncMode = 'firestore';
-            try {
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
+                const eventId = createEventId();
+                const createdAt = Date.now();
+                seenEventIds.add(eventId);
 
-                // RULE 3: Authenticate FIRST before any database reads/writes
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-                currentUser = auth.currentUser;
-                if (!currentUser) return;
-
-                userIdDisplayEl.textContent = `ID: ${currentUser.uid}`;
-                setSyncIndicator('ok', 'Global live sync on ♥');
-
-                // RULE 1: Strict public data paths
-                const heartsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
-                onSnapshot(
-                    heartsDocRef,
-                    (snap) => {
-                        if (snap.exists()) {
-                            const data = snap.data();
-                            const prevTotal = heartState.total;
-                            heartState.total = Number(data.total || 0);
-                            heartState.bella = Number(data.bella || 0);
-                            heartState.me = Number(data.me || 0);
-                            heartState.lastSender = data.lastSender || '';
-                            renderHeartCounts();
-                            if (prevTotal > 0 && heartState.total > prevTotal && data.lastUid !== currentUser.uid) {
-                                showLiveToast(`${heartState.lastSender || 'Someone'} just sent a heart! ♥`);
-                            }
+                if (syncMode === 'firestore' && currentUser && db) {
+                    try {
+                        const heartsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
+                        const updatePayload = {
+                            total: increment(count),
+                            lastSender: sender,
+                            lastUid: currentUser.uid,
+                            updatedAt: createdAt
+                        };
+                        if (sender === 'Bella') {
+                            updatePayload.bella = increment(count);
+                        } else {
+                            updatePayload.me = increment(count);
                         }
-                    },
-                    (err) => {
-                        console.error('Hearts listener error:', err);
-                        setSyncIndicator('offline', 'Sync paused');
+                        await setDoc(heartsDocRef, updatePayload, { merge: true });
+                    } catch (err) {
+                        console.error('Failed to sync hearts batch:', err);
                     }
-                );
-
-                // RULE 2: Simple collection listener (no orderBy/where); sort in JS memory
-                const messagesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bella_messages');
-                onSnapshot(
-                    messagesColRef,
-                    (snapshot) => {
-                        messagesList = snapshot.docs.map((d) => ({
-                            id: d.id,
-                            ...d.data()
-                        }));
-                        renderMessages();
-                    },
-                    (err) => {
-                        console.error('Messages listener error:', err);
-                        setSyncIndicator('offline', 'Chat sync paused');
-                    }
-                );
-            } catch (err) {
-                console.error('Realtime init error, falling back to global relay:', err);
-                syncMode = 'relay';
-                await pollGlobalRelay();
-                connectGlobalRelayStream();
+                } else {
+                    await publishToGlobalRelay({
+                        type: 'heart',
+                        id: eventId,
+                        sender,
+                        count,
+                        createdAt
+                    });
+                }
             }
         }
 
-        async function sendHeart() {
+        function queueHeart() {
             const sender = currentRole;
-            const eventId = createEventId();
-            const createdAt = Date.now();
 
-            // Mark event as seen before updating locally so echo from server never double-counts
-            seenEventIds.add(eventId);
-
-            // Optimistic in-memory update
+            // Instant optimistic UI feedback
             heartState.total += 1;
             if (sender === 'Bella') {
                 heartState.bella += 1;
@@ -1697,34 +2357,10 @@
             heartState.lastSender = sender;
             renderHeartCounts();
 
-            if (syncMode === 'firestore' && currentUser && db) {
-                try {
-                    const heartsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
-                    const updatePayload = {
-                        total: increment(1),
-                        lastSender: sender,
-                        lastUid: currentUser.uid,
-                        updatedAt: createdAt
-                    };
-                    if (sender === 'Bella') {
-                        updatePayload.bella = increment(1);
-                    } else {
-                        updatePayload.me = increment(1);
-                    }
-                    await setDoc(heartsDocRef, updatePayload, { merge: true });
-                } catch (err) {
-                    console.error('Failed to sync heart:', err);
-                }
-                return;
-            }
-
-            // Global live relay for GitHub Pages
-            await publishToGlobalRelay({
-                type: 'heart',
-                id: eventId,
-                sender,
-                createdAt
-            });
+            // Batch network sends over a 500ms window to prevent rate-limiting
+            pendingHeartBatch[sender] += 1;
+            clearTimeout(heartFlushTimer);
+            heartFlushTimer = setTimeout(flushHeartBatch, 500);
         }
 
         async function sendMessage(text) {
@@ -1751,7 +2387,7 @@
                 return;
             }
 
-            // Global live relay for GitHub Pages (render immediately & broadcast globally)
+            // Global live relay for GitHub Pages
             seenEventIds.add(eventId);
             messagesList.push(newMessage);
             renderMessages();
@@ -1765,7 +2401,112 @@
             });
         }
 
-        refreshSyncBtn.addEventListener('click', () => {
+        async function initRealtimeBackend() {
+            let firebaseConfig = null;
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    firebaseConfig = JSON.parse(__firebase_config);
+                } catch (e) {
+                    firebaseConfig = null;
+                }
+            } else if (GITHUB_FIREBASE_CONFIG) {
+                firebaseConfig = GITHUB_FIREBASE_CONFIG;
+            }
+
+            if (!firebaseConfig) {
+                syncMode = 'relay';
+                setSyncIndicator('syncing', 'Connecting global sync...');
+                await pollGlobalRelay();
+                connectGlobalRelayStream();
+                return;
+            }
+
+            syncMode = 'firestore';
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Authenticate FIRST before any database operations
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) return;
+
+                if (userIdDisplayEl) userIdDisplayEl.textContent = `ID: ${currentUser.uid}`;
+                setSyncIndicator('ok', 'Global live sync on ♥');
+
+                const heartsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
+                onSnapshot(
+                    heartsDocRef,
+                    (snap) => {
+                        if (snap.exists()) {
+                            const data = snap.data();
+                            const prevTotal = heartState.total;
+                            heartState.total = Number(data.total || 0);
+                            heartState.bella = Number(data.bella || 0);
+                            heartState.me = Number(data.me || 0);
+                            heartState.lastSender = data.lastSender || '';
+                            renderHeartCounts();
+                            if (prevTotal > 0 && heartState.total > prevTotal && data.lastUid !== currentUser.uid) {
+                                showLiveToast(`${heartState.lastSender || 'Someone'} just sent a heart! ♥`);
+                            }
+                        }
+                    },
+                    (err) => {
+                        console.error('Hearts listener error:', err);
+                        setSyncIndicator('offline', 'Sync paused');
+                    }
+                );
+
+                const messagesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bella_messages');
+                onSnapshot(
+                    messagesColRef,
+                    (snapshot) => {
+                        messagesList = snapshot.docs.map((d) => ({
+                            id: d.id,
+                            ...d.data()
+                        }));
+                        renderMessages();
+                    },
+                    (err) => {
+                        console.error('Messages listener error:', err);
+                        setSyncIndicator('offline', 'Chat sync paused');
+                    }
+                );
+            } catch (err) {
+                console.error('Realtime init error, falling back to global relay:', err);
+                syncMode = 'relay';
+                await pollGlobalRelay();
+                connectGlobalRelayStream();
+            }
+        }
+
+        sendHeartBtn?.addEventListener('click', () => {
+            const rect = sendHeartBtn.getBoundingClientRect();
+            spawnHeartBurst(rect.left + rect.width / 2, rect.top, 8);
+            queueHeart();
+        });
+
+        messageFormEl?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = messageInputEl?.value || '';
+            if (!text.trim()) return;
+            messageInputEl.value = '';
+            sendMessage(text);
+        });
+
+        document.querySelectorAll('.quick-msg-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const text = btn.dataset.quickMsg || '';
+                if (text) sendMessage(text);
+            });
+        });
+
+        refreshSyncBtn?.addEventListener('click', () => {
             if (syncMode === 'relay') {
                 setSyncIndicator('syncing', 'Refreshing...');
                 pollGlobalRelay();
@@ -1775,6 +2516,9 @@
             }
         });
 
+        // =========================================================================
+        // 8. ENDING QUESTION, REVEALS, LIFECYCLE & SAFE STARTUP
+        // =========================================================================
         const yesKnowBtn = document.getElementById('yes-know-btn');
         const tellAgainBtn = document.getElementById('tell-again-btn');
         const questionResponseEl = document.getElementById('question-response');
@@ -1787,29 +2531,69 @@
         ];
         let complimentIndex = 0;
 
-        yesKnowBtn.addEventListener('click', () => {
-            questionResponseEl.textContent = "Good! Because I love you endlessly, Bella — today, tomorrow, and always. ♥";
+        yesKnowBtn?.addEventListener('click', () => {
+            if (questionResponseEl) {
+                questionResponseEl.textContent = "Good! Because I love you endlessly, Bella — today, tomorrow, and always. ♥";
+            }
             const rect = yesKnowBtn.getBoundingClientRect();
             spawnHeartBurst(rect.left + rect.width / 2, rect.top, 12);
         });
 
-        tellAgainBtn.addEventListener('click', () => {
-            questionResponseEl.textContent = sweetCompliments[complimentIndex];
+        tellAgainBtn?.addEventListener('click', () => {
+            if (questionResponseEl) {
+                questionResponseEl.textContent = sweetCompliments[complimentIndex];
+            }
             complimentIndex = (complimentIndex + 1) % sweetCompliments.length;
             const rect = tellAgainBtn.getBoundingClientRect();
             spawnHeartBurst(rect.left + rect.width / 2, rect.top, 6);
         });
 
-        const revealObserver = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    revealObserver.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.1 });
+        function initScrollReveals() {
+            const revealEls = document.querySelectorAll('.reveal');
+            if ('IntersectionObserver' in window) {
+                const revealObserver = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            revealObserver.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.01, rootMargin: '0px 0px 40px 0px' });
 
-        document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+                revealEls.forEach((el) => revealObserver.observe(el));
+
+                // Safety net: ensure no section ever stays hidden after scrolling or anchor jumps
+                setTimeout(() => {
+                    revealEls.forEach((el) => {
+                        const rect = el.getBoundingClientRect();
+                        if (rect.top < window.innerHeight + 120) {
+                            el.classList.add('visible');
+                        }
+                    });
+                }, 400);
+            } else {
+                revealEls.forEach((el) => el.classList.add('visible'));
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                flushHeartBatch();
+                stopAnimation();
+            } else {
+                startAnimation();
+                if (syncMode === 'relay') {
+                    pollGlobalRelay();
+                    if (!liveEventSource || liveEventSource.readyState === EventSource.CLOSED) {
+                        connectGlobalRelayStream();
+                    }
+                }
+            }
+        });
+
+        window.addEventListener('pagehide', () => {
+            flushHeartBatch();
+        });
 
         let resizeTimer = null;
         window.addEventListener('resize', () => {
@@ -1821,17 +2605,33 @@
             }, 150);
         });
 
-        window.onload = function () {
-            resizeCanvas();
-            initBackgroundParticles();
-            shuffleReasons();
-            showCurrentReason();
-            setActiveRole(currentRole);
-            renderHeartCounts();
-            renderMessages();
-            initRealtimeBackend();
-            startAnimation();
-        };
+        // Safe single-run startup (fixes ES module race condition where window.onload already fired)
+        function bootApp() {
+            if (hasBooted) return;
+            hasBooted = true;
+            try {
+                resizeCanvas();
+                initBackgroundParticles();
+                initScrollReveals();
+                renderDayTabs();
+                renderSelectedDay();
+                shuffleReasons();
+                showCurrentReason();
+                setActiveRole(currentRole);
+                renderHeartCounts();
+                renderMessages();
+                initRealtimeBackend();
+                startAnimation();
+            } catch (err) {
+                console.error('App initialization error:', err);
+            }
+        }
+
+        if (document.readyState === 'complete') {
+            bootApp();
+        } else {
+            window.addEventListener('load', bootApp, { once: true });
+        }
     </script>
 </body>
 </html>
