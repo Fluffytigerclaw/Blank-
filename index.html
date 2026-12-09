@@ -4,23 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>For Bella — Always & Forever</title>
-
-    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        midnight: '#0d0b14',
-                        velvet: '#161224',
-                        roseGlow: '#ff4d7d',
-                        warmCoral: '#ff8a65',
+                        midnight: '#0e0814',
+                        velvet: '#180f1e',
+                        roseGlow: '#ff5c8a',
+                        warmCoral: '#ff8fa3',
                         softCream: '#fff5f7',
                     },
                     fontFamily: {
@@ -31,18 +27,19 @@
             }
         }
     </script>
-
     <style>
-        /* Base Theme & Scrollbar */
         :root {
-            --bg-dark: #0d0b14;
-            --rose: #ff4d7d;
-            --coral: #ff8a65;
+            --bg-dark: #0e0814;
+            --surface: rgba(24, 15, 30, 0.92);
+            --rose: #ff5c8a;
+            --coral: #ff8fa3;
             --cream: #fff5f7;
         }
 
         body {
             background-color: var(--bg-dark);
+            background-image: radial-gradient(circle at 20% 15%, rgba(255, 92, 138, 0.08), transparent 45%),
+                              radial-gradient(circle at 80% 75%, rgba(255, 143, 163, 0.06), transparent 45%);
             color: var(--cream);
             font-family: 'Plus Jakarta Sans', sans-serif;
             overflow-x: hidden;
@@ -52,14 +49,13 @@
             width: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #0d0b14;
+            background: #0e0814;
         }
         ::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #ff4d7d, #ff8a65);
+            background: linear-gradient(180deg, #ff5c8a, #ff8fa3);
             border-radius: 999px;
         }
 
-        /* Background Canvas */
         #bg-canvas {
             position: fixed;
             inset: 0;
@@ -69,60 +65,59 @@
             pointer-events: none;
         }
 
-        /* Glassmorphism Utilities */
-        .glass-card {
-            background: rgba(25, 20, 40, 0.58);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 245, 247, 0.1);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        .velvet-card {
+            background: var(--surface);
+            border: 1px solid rgba(255, 92, 138, 0.18);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
         }
 
-        .glass-nav {
-            background: rgba(13, 11, 20, 0.72);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border-bottom: 1px solid rgba(255, 245, 247, 0.08);
+        .velvet-nav {
+            background: rgba(14, 8, 20, 0.94);
+            border-bottom: 1px solid rgba(255, 92, 138, 0.15);
         }
 
-        /* Glowing Heart Pulse */
         @keyframes heartPulse {
             0%, 100% {
                 transform: scale(1);
-                filter: drop-shadow(0 0 18px rgba(255, 77, 125, 0.65));
+                opacity: 0.95;
             }
             50% {
-                transform: scale(1.08);
-                filter: drop-shadow(0 0 32px rgba(255, 138, 101, 0.85));
+                transform: scale(1.07);
+                opacity: 1;
             }
         }
         .animate-heart-pulse {
             animation: heartPulse 2.8s ease-in-out infinite;
+            will-change: transform, opacity;
         }
 
-        /* Scroll Reveal Animations */
+        body.calm-mode .animate-heart-pulse {
+            animation: none;
+        }
+
         .reveal {
             opacity: 0;
-            transform: translateY(28px);
-            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-                        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateY(22px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
         }
         .reveal.visible {
             opacity: 1;
             transform: translateY(0);
         }
 
-        /* 3D Flip Cards */
         .flip-card {
-            perspective: 1100px;
+            perspective: 1000px;
             cursor: pointer;
         }
         .flip-card-inner {
             position: relative;
             width: 100%;
             height: 100%;
-            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
             transform-style: preserve-3d;
+            will-change: transform;
         }
         .flip-card.flipped .flip-card-inner {
             transform: rotateY(180deg);
@@ -139,71 +134,59 @@
             transform: rotateY(180deg);
         }
 
-        /* Interactive Envelope Animation */
         .envelope-wrapper {
-            perspective: 1200px;
+            perspective: 1100px;
         }
         .envelope-flap {
             transform-origin: top center;
-            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: transform;
         }
         .envelope-open .envelope-flap {
             transform: rotateX(180deg);
         }
         .letter-panel {
-            max-height: 0;
+            display: none;
             opacity: 0;
-            overflow: hidden;
-            transform: translateY(-16px);
-            transition: max-height 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 0.7s ease,
-                        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateY(-12px);
+            transition: opacity 0.45s ease, transform 0.45s ease;
         }
         .letter-panel.open {
-            max-height: 1600px;
+            display: block;
             opacity: 1;
             transform: translateY(0);
         }
 
-        /* Love Meter Shake & Overflow */
         @keyframes meterShake {
             0%, 100% { transform: translateX(0); }
-            15% { transform: translateX(-7px) rotate(-1deg); }
-            30% { transform: translateX(7px) rotate(1deg); }
-            45% { transform: translateX(-6px) rotate(-0.8deg); }
-            60% { transform: translateX(6px) rotate(0.8deg); }
-            75% { transform: translateX(-3px); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
         }
         .animate-shake {
-            animation: meterShake 0.55s ease-in-out;
+            animation: meterShake 0.45s ease-in-out;
         }
 
-        @keyframes gradientFlow {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
         .gradient-text {
-            background: linear-gradient(120deg, #fff5f7 10%, #ff4d7d 50%, #ff8a65 90%);
-            background-size: 200% auto;
+            background: linear-gradient(120deg, #fff5f7 10%, #ff5c8a 55%, #ff8fa3 95%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            animation: gradientFlow 6s ease infinite;
         }
 
-        /* Modal Transition */
         .modal-backdrop {
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.25s ease;
         }
         .modal-backdrop.active {
             opacity: 1;
             pointer-events: auto;
         }
         .modal-content {
-            transform: scale(0.92) translateY(16px);
-            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: scale(0.95) translateY(12px);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
         }
         .modal-backdrop.active .modal-content {
             transform: scale(1) translateY(0);
@@ -212,16 +195,13 @@
 </head>
 <body class="antialiased selection:bg-roseGlow/30 selection:text-softCream">
 
-    <!-- Background Interactive Canvas (Stars, Floating Hearts, Click Sparkles & Confetti) -->
     <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
-    <!-- 1. Sticky Glassmorphism Navigation Bar -->
-    <header class="fixed top-0 left-0 right-0 z-40 glass-nav">
+    <header class="fixed top-0 left-0 right-0 z-40 velvet-nav">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
-                <!-- Brand -->
                 <a href="#home" class="flex items-center gap-2.5 group">
-                    <span class="w-8 h-8 rounded-full bg-gradient-to-br from-roseGlow to-warmCoral flex items-center justify-center shadow-lg shadow-roseGlow/30 group-hover:scale-110 transition-transform">
+                    <span class="w-8 h-8 rounded-full bg-gradient-to-br from-roseGlow to-warmCoral flex items-center justify-center transition-transform group-hover:scale-105">
                         <svg class="w-4 h-4 text-softCream fill-current" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                         </svg>
@@ -229,8 +209,7 @@
                     <span class="font-serif text-lg sm:text-xl font-semibold tracking-wide text-softCream">For Bella</span>
                 </a>
 
-                <!-- Desktop Navigation -->
-                <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-softCream/80">
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-softCream/80">
                     <a href="#home" class="hover:text-roseGlow transition-colors">Home</a>
                     <a href="#letter" class="hover:text-roseGlow transition-colors">Love Letter</a>
                     <a href="#reasons" class="hover:text-roseGlow transition-colors">Reasons</a>
@@ -239,20 +218,23 @@
                     <a href="#promises" class="hover:text-roseGlow transition-colors">Promises</a>
                 </nav>
 
-                <!-- Mobile Menu Button -->
-                <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl text-softCream/85 hover:text-roseGlow hover:bg-white/5 transition-colors">
-                    <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
-                    </svg>
-                    <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button id="calm-mode-btn" type="button" aria-pressed="false" class="px-3 py-1.5 rounded-xl text-xs font-medium border border-roseGlow/30 bg-velvet text-softCream/85 hover:text-roseGlow hover:border-roseGlow transition-colors">
+                        Calm Mode: Off
+                    </button>
+                    <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="md:hidden p-2 rounded-xl text-softCream/85 hover:text-roseGlow hover:bg-white/5 transition-colors">
+                        <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                        <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </div>
 
-        <!-- Mobile Dropdown -->
-        <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-midnight/95 backdrop-blur-xl px-4 pt-2 pb-5 space-y-1">
+        <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-midnight px-4 pt-2 pb-5 space-y-1">
             <a href="#home" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Home</a>
             <a href="#letter" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Love Letter</a>
             <a href="#reasons" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Reasons</a>
@@ -262,21 +244,17 @@
         </div>
     </header>
 
-    <!-- Main Content Wrapper -->
     <main class="relative z-10">
 
-        <!-- 2. Hero Section ("For Bella") -->
         <section id="home" class="min-h-screen flex items-center justify-center px-4 sm:px-6 pt-24 pb-16">
             <div class="max-w-3xl mx-auto text-center">
-                <!-- Animated Glowing Heart Emblem (SVG) -->
-                <div class="inline-flex items-center justify-center mb-8">
-                    <div class="relative p-5 rounded-full bg-roseGlow/10 border border-roseGlow/25 shadow-2xl shadow-roseGlow/20">
+                <div class="inline-flex items-center justify-center mb-7">
+                    <div class="relative p-5 rounded-full bg-roseGlow/10 border border-roseGlow/30">
                         <svg class="w-16 h-16 sm:w-20 sm:h-20 animate-heart-pulse" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                             <defs>
                                 <linearGradient id="heroHeartGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-                                    <stop offset="0%" stop-color="#ff4d7d"/>
-                                    <stop offset="55%" stop-color="#ff6b8b"/>
-                                    <stop offset="100%" stop-color="#ff8a65"/>
+                                    <stop offset="0%" stop-color="#ff5c8a"/>
+                                    <stop offset="100%" stop-color="#ff8fa3"/>
                                 </linearGradient>
                             </defs>
                             <path d="M32 56.5C32 56.5 8 41.2 8 22.8C8 14.8 14.3 8.5 22.1 8.5C26.7 8.5 30.8 10.8 32 14.3C33.2 10.8 37.3 8.5 41.9 8.5C49.7 8.5 56 14.8 56 22.8C56 41.2 32 56.5 32 56.5Z" fill="url(#heroHeartGrad)"/>
@@ -285,46 +263,59 @@
                     </div>
                 </div>
 
-                <!-- Pill Tag -->
-                <div class="mb-5">
-                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium tracking-wide bg-white/5 border border-roseGlow/30 text-roseGlow">
-                        <span class="w-2 h-2 rounded-full bg-roseGlow animate-ping"></span>
+                <div class="mb-4">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium tracking-wide bg-velvet border border-roseGlow/30 text-warmCoral">
                         A little corner of the internet made just for you
                     </span>
                 </div>
 
-                <!-- Title -->
-                <h1 class="font-serif text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight mb-6 gradient-text">
+                <h1 class="font-serif text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight mb-5 gradient-text">
                     For Bella
                 </h1>
 
-                <!-- Sincere Subtitle -->
-                <p class="text-base sm:text-lg md:text-xl text-softCream/80 leading-relaxed max-w-2xl mx-auto mb-10 font-light">
+                <p class="text-base sm:text-lg md:text-xl text-softCream/80 leading-relaxed max-w-2xl mx-auto mb-9 font-light">
                     Because words alone never quite feel like enough, I wanted to build a whole space dedicated to the best person in the world—celebrating how deeply I love you, every little thing that makes you shine, and how lucky I am to call you mine.
                 </p>
 
-                <!-- Action Buttons -->
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <a href="#letter" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold shadow-xl shadow-roseGlow/30 hover:shadow-roseGlow/50 hover:-translate-y-0.5 active:translate-y-0 transition-all">
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+                    <a href="#letter" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold hover:opacity-95 transition-transform hover:-translate-y-0.5 active:translate-y-0">
                         Read My Letter
                     </a>
-                    <button id="send-heart-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-2xl glass-card text-softCream font-semibold border border-roseGlow/40 hover:border-roseGlow hover:bg-roseGlow/15 hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2.5">
+                    <button id="send-heart-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-2xl velvet-card text-softCream font-semibold border border-roseGlow/45 hover:border-roseGlow hover:bg-roseGlow/15 transition-transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2.5">
                         <svg class="w-5 h-5 text-roseGlow fill-current" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                         </svg>
                         <span>Send a Heart</span>
-                        <span id="heart-counter" class="ml-1 px-2.5 py-0.5 rounded-full text-xs bg-roseGlow/25 text-softCream font-bold">0</span>
                     </button>
                 </div>
 
-                <!-- Subtle Hint -->
-                <p class="mt-8 text-xs text-softCream/45 tracking-wide">
-                    Tip: Tap or click anywhere in the night sky to spark floating hearts ✨
-                </p>
+                <div class="max-w-md mx-auto velvet-card rounded-2xl p-5 text-left">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <span id="sync-status" class="text-xs font-medium text-softCream/75">Live shared counter</span>
+                        </div>
+                        <button id="refresh-hearts-btn" type="button" aria-label="Refresh shared heart count" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-white/5 hover:bg-roseGlow/15 text-softCream/80 hover:text-roseGlow border border-white/10 transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            <span>Refresh</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="rounded-xl bg-midnight/80 border border-roseGlow/20 p-3.5 text-center">
+                            <p class="text-xs uppercase tracking-wider text-warmCoral/85 mb-1">Total Hearts Sent</p>
+                            <p id="total-heart-counter" class="font-serif text-3xl font-bold text-softCream">0</p>
+                        </div>
+                        <div class="rounded-xl bg-midnight/80 border border-white/10 p-3.5 text-center">
+                            <p class="text-xs uppercase tracking-wider text-softCream/60 mb-1">Sent This Visit</p>
+                            <p id="visit-heart-counter" class="font-serif text-3xl font-bold text-roseGlow">0</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- 3. Interactive Love Letter Envelope -->
         <section id="letter" class="py-20 sm:py-28 px-4 sm:px-6">
             <div class="max-w-3xl mx-auto reveal">
                 <div class="text-center mb-12">
@@ -333,48 +324,38 @@
                     <p class="text-softCream/65 mt-3 text-sm sm:text-base">Tap the sealed envelope below whenever you're ready to open it.</p>
                 </div>
 
-                <!-- Clickable Envelope -->
                 <div class="envelope-wrapper flex flex-col items-center">
-                    <button id="envelope-btn" type="button" aria-expanded="false" class="group relative w-full max-w-md aspect-[16/10] rounded-2xl glass-card border border-roseGlow/30 overflow-hidden shadow-2xl shadow-roseGlow/15 hover:border-roseGlow/60 transition-all focus:outline-none focus:ring-2 focus:ring-roseGlow">
-                        <!-- Envelope Body Background Pattern -->
-                        <div class="absolute inset-0 bg-gradient-to-br from-[#211a36] via-[#19132b] to-[#120e20]"></div>
+                    <button id="envelope-btn" type="button" aria-expanded="false" class="group relative w-full max-w-md aspect-[16/10] rounded-2xl velvet-card border border-roseGlow/35 overflow-hidden hover:border-roseGlow/70 transition-colors focus:outline-none focus:ring-2 focus:ring-roseGlow">
+                        <div class="absolute inset-0 bg-gradient-to-br from-[#23142c] via-[#1a0f22] to-[#120a18]"></div>
 
-                        <!-- Bottom & Side Envelope Folds (SVG) -->
                         <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true">
-                            <polygon points="0,250 200,130 400,250" fill="rgba(255, 77, 125, 0.08)" stroke="rgba(255, 245, 247, 0.08)" stroke-width="1"/>
+                            <polygon points="0,250 200,130 400,250" fill="rgba(255, 92, 138, 0.09)" stroke="rgba(255, 245, 247, 0.08)" stroke-width="1"/>
                             <polygon points="0,0 185,125 0,250" fill="rgba(255, 255, 255, 0.02)"/>
                             <polygon points="400,0 215,125 400,250" fill="rgba(255, 255, 255, 0.02)"/>
                         </svg>
 
-                        <!-- Top Flap -->
                         <div class="envelope-flap absolute top-0 left-0 right-0 h-1/2 z-10 pointer-events-none">
-                            <svg class="w-full h-full drop-shadow-lg" viewBox="0 0 400 135" preserveAspectRatio="none" aria-hidden="true">
-                                <polygon points="0,0 400,0 200,130" fill="#241c3d" stroke="rgba(255, 77, 125, 0.25)" stroke-width="1.5"/>
+                            <svg class="w-full h-full" viewBox="0 0 400 135" preserveAspectRatio="none" aria-hidden="true">
+                                <polygon points="0,0 400,0 200,130" fill="#271633" stroke="rgba(255, 92, 138, 0.3)" stroke-width="1.5"/>
                             </svg>
                         </div>
 
-                        <!-- Glowing Wax Seal -->
                         <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center">
-                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-roseGlow to-[#c92a57] flex items-center justify-center shadow-[0_0_25px_rgba(255,77,125,0.65)] group-hover:scale-110 transition-transform border-2 border-softCream/30">
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-roseGlow to-[#c92a57] flex items-center justify-center group-hover:scale-105 transition-transform border-2 border-softCream/30">
                                 <svg class="w-7 h-7 text-softCream fill-current" viewBox="0 0 24 24" aria-hidden="true">
                                     <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                                 </svg>
                             </div>
                         </div>
 
-                        <!-- Address Text -->
                         <div class="absolute bottom-4 left-0 right-0 text-center z-20">
                             <p class="font-serif italic text-lg sm:text-xl text-softCream">To: Bella</p>
-                            <p id="envelope-hint" class="text-xs text-roseGlow/90 mt-0.5 tracking-wider uppercase">Click to Open</p>
+                            <p id="envelope-hint" class="text-xs text-roseGlow mt-0.5 tracking-wider uppercase">Click to Open</p>
                         </div>
                     </button>
 
-                    <!-- Revealed Full Love Letter -->
                     <div id="letter-panel" class="letter-panel w-full mt-6">
-                        <div class="glass-card rounded-3xl p-6 sm:p-10 md:p-12 border border-roseGlow/25 relative overflow-hidden">
-                            <!-- Subtle Corner Glow -->
-                            <div class="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-roseGlow/10 blur-3xl pointer-events-none"></div>
-
+                        <div class="velvet-card rounded-3xl p-6 sm:p-10 md:p-12 border border-roseGlow/30">
                             <p class="font-serif italic text-2xl sm:text-3xl text-roseGlow mb-6">My Dearest Bella,</p>
 
                             <div class="space-y-5 text-softCream/88 leading-relaxed text-base sm:text-lg font-light">
@@ -400,7 +381,7 @@
                                     <p class="font-serif italic text-xl text-softCream">Forever yours,</p>
                                     <p class="text-sm text-warmCoral mt-1">Always thinking of you ♥</p>
                                 </div>
-                                <button id="close-letter-btn" type="button" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-roseGlow/20 border border-white/15 hover:border-roseGlow/50 text-sm font-medium text-softCream transition-all">
+                                <button id="close-letter-btn" type="button" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-roseGlow/20 border border-white/15 hover:border-roseGlow/50 text-sm font-medium text-softCream transition-colors">
                                     Re-fold Letter
                                 </button>
                             </div>
@@ -410,7 +391,6 @@
             </div>
         </section>
 
-        <!-- 4. "Why I Love You" Section -->
         <section id="reasons" class="py-20 sm:py-28 px-4 sm:px-6">
             <div class="max-w-6xl mx-auto">
                 <div class="text-center mb-14 reveal">
@@ -421,21 +401,19 @@
                     </p>
                 </div>
 
-                <!-- 6 Interactive 3D Flip Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16 reveal">
-                    <!-- Card 1: Her Smile -->
                     <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about your smile">
                         <div class="flip-card-inner">
-                            <div class="flip-card-front glass-card p-7 flex flex-col items-center justify-center text-center border border-white/10 hover:border-roseGlow/45 transition-colors">
+                            <div class="flip-card-front velvet-card p-7 flex flex-col items-center justify-center text-center hover:border-roseGlow/50 transition-colors">
                                 <div class="w-14 h-14 rounded-2xl bg-roseGlow/15 flex items-center justify-center mb-5 text-roseGlow">
                                     <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M12 8a4 4 0 100 8 4 4 0 000-8z"/>
                                     </svg>
                                 </div>
                                 <h3 class="font-serif text-2xl font-semibold text-softCream mb-2">Your Smile</h3>
-                                <p class="text-xs uppercase tracking-widest text-roseGlow/80">Tap to reveal</p>
+                                <p class="text-xs uppercase tracking-widest text-roseGlow/85">Tap to reveal</p>
                             </div>
-                            <div class="flip-card-back glass-card p-7 flex flex-col justify-center text-center border border-roseGlow/50 bg-gradient-to-br from-roseGlow/20 via-[#1c152e] to-[#140f24]">
+                            <div class="flip-card-back velvet-card p-7 flex flex-col justify-center text-center border-roseGlow/55 bg-gradient-to-br from-[#2a152a] to-[#180f1e]">
                                 <h4 class="font-serif text-xl text-roseGlow mb-3">Your Smile</h4>
                                 <p class="text-sm sm:text-base text-softCream/90 leading-relaxed font-light">
                                     The second you smile, it feels like the whole room warms up. It's genuinely my favorite sight in the world, and it can turn my entire day around in half a second.
@@ -444,19 +422,18 @@
                         </div>
                     </div>
 
-                    <!-- Card 2: Her Laugh -->
                     <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about your laugh">
                         <div class="flip-card-inner">
-                            <div class="flip-card-front glass-card p-7 flex flex-col items-center justify-center text-center border border-white/10 hover:border-roseGlow/45 transition-colors">
+                            <div class="flip-card-front velvet-card p-7 flex flex-col items-center justify-center text-center hover:border-warmCoral/50 transition-colors">
                                 <div class="w-14 h-14 rounded-2xl bg-warmCoral/15 flex items-center justify-center mb-5 text-warmCoral">
                                     <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
                                     </svg>
                                 </div>
                                 <h3 class="font-serif text-2xl font-semibold text-softCream mb-2">Your Laugh</h3>
-                                <p class="text-xs uppercase tracking-widest text-warmCoral/80">Tap to reveal</p>
+                                <p class="text-xs uppercase tracking-widest text-warmCoral/85">Tap to reveal</p>
                             </div>
-                            <div class="flip-card-back glass-card p-7 flex flex-col justify-center text-center border border-warmCoral/50 bg-gradient-to-br from-warmCoral/20 via-[#1c152e] to-[#140f24]">
+                            <div class="flip-card-back velvet-card p-7 flex flex-col justify-center text-center border-warmCoral/55 bg-gradient-to-br from-[#2b1828] to-[#180f1e]">
                                 <h4 class="font-serif text-xl text-warmCoral mb-3">Your Laugh</h4>
                                 <p class="text-sm sm:text-base text-softCream/90 leading-relaxed font-light">
                                     Making you laugh is my favorite hobby. Your laugh is so real and contagious that even if I wasn't smiling before, I can't help grinning the moment I hear it.
@@ -465,19 +442,18 @@
                         </div>
                     </div>
 
-                    <!-- Card 3: Her Kindness -->
                     <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about your kindness">
                         <div class="flip-card-inner">
-                            <div class="flip-card-front glass-card p-7 flex flex-col items-center justify-center text-center border border-white/10 hover:border-roseGlow/45 transition-colors">
+                            <div class="flip-card-front velvet-card p-7 flex flex-col items-center justify-center text-center hover:border-roseGlow/50 transition-colors">
                                 <div class="w-14 h-14 rounded-2xl bg-roseGlow/15 flex items-center justify-center mb-5 text-roseGlow">
                                     <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                                     </svg>
                                 </div>
                                 <h3 class="font-serif text-2xl font-semibold text-softCream mb-2">Your Kindness</h3>
-                                <p class="text-xs uppercase tracking-widest text-roseGlow/80">Tap to reveal</p>
+                                <p class="text-xs uppercase tracking-widest text-roseGlow/85">Tap to reveal</p>
                             </div>
-                            <div class="flip-card-back glass-card p-7 flex flex-col justify-center text-center border border-roseGlow/50 bg-gradient-to-br from-roseGlow/20 via-[#1c152e] to-[#140f24]">
+                            <div class="flip-card-back velvet-card p-7 flex flex-col justify-center text-center border-roseGlow/55 bg-gradient-to-br from-[#2a152a] to-[#180f1e]">
                                 <h4 class="font-serif text-xl text-roseGlow mb-3">Your Kindness</h4>
                                 <p class="text-sm sm:text-base text-softCream/90 leading-relaxed font-light">
                                     You have the biggest, gentlest heart. The way you care so deeply about the people around you—even in the smallest, quietest ways—makes me admire you more every day.
@@ -486,19 +462,18 @@
                         </div>
                     </div>
 
-                    <!-- Card 4: Talking to Her -->
                     <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about talking to you">
                         <div class="flip-card-inner">
-                            <div class="flip-card-front glass-card p-7 flex flex-col items-center justify-center text-center border border-white/10 hover:border-roseGlow/45 transition-colors">
+                            <div class="flip-card-front velvet-card p-7 flex flex-col items-center justify-center text-center hover:border-warmCoral/50 transition-colors">
                                 <div class="w-14 h-14 rounded-2xl bg-warmCoral/15 flex items-center justify-center mb-5 text-warmCoral">
                                     <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
                                     </svg>
                                 </div>
                                 <h3 class="font-serif text-2xl font-semibold text-softCream mb-2">How Easy It Is to Talk</h3>
-                                <p class="text-xs uppercase tracking-widest text-warmCoral/80">Tap to reveal</p>
+                                <p class="text-xs uppercase tracking-widest text-warmCoral/85">Tap to reveal</p>
                             </div>
-                            <div class="flip-card-back glass-card p-7 flex flex-col justify-center text-center border border-warmCoral/50 bg-gradient-to-br from-warmCoral/20 via-[#1c152e] to-[#140f24]">
+                            <div class="flip-card-back velvet-card p-7 flex flex-col justify-center text-center border-warmCoral/55 bg-gradient-to-br from-[#2b1828] to-[#180f1e]">
                                 <h4 class="font-serif text-xl text-warmCoral mb-3">Our Conversations</h4>
                                 <p class="text-sm sm:text-base text-softCream/90 leading-relaxed font-light">
                                     Whether we're talking about everything or nothing at all, hours fly by like minutes with you. You're the first person I want to tell whenever anything happens.
@@ -507,19 +482,18 @@
                         </div>
                     </div>
 
-                    <!-- Card 5: Ordinary Days -->
                     <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about ordinary days">
                         <div class="flip-card-inner">
-                            <div class="flip-card-front glass-card p-7 flex flex-col items-center justify-center text-center border border-white/10 hover:border-roseGlow/45 transition-colors">
+                            <div class="flip-card-front velvet-card p-7 flex flex-col items-center justify-center text-center hover:border-roseGlow/50 transition-colors">
                                 <div class="w-14 h-14 rounded-2xl bg-roseGlow/15 flex items-center justify-center mb-5 text-roseGlow">
                                     <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
                                     </svg>
                                 </div>
                                 <h3 class="font-serif text-2xl font-semibold text-softCream mb-2">Ordinary Days</h3>
-                                <p class="text-xs uppercase tracking-widest text-roseGlow/80">Tap to reveal</p>
+                                <p class="text-xs uppercase tracking-widest text-roseGlow/85">Tap to reveal</p>
                             </div>
-                            <div class="flip-card-back glass-card p-7 flex flex-col justify-center text-center border border-roseGlow/50 bg-gradient-to-br from-roseGlow/20 via-[#1c152e] to-[#140f24]">
+                            <div class="flip-card-back velvet-card p-7 flex flex-col justify-center text-center border-roseGlow/55 bg-gradient-to-br from-[#2a152a] to-[#180f1e]">
                                 <h4 class="font-serif text-xl text-roseGlow mb-3">Making Everything Special</h4>
                                 <p class="text-sm sm:text-base text-softCream/90 leading-relaxed font-light">
                                     You turn the simplest moments—running errands, watching a movie, or just hanging out—into memories I end up replaying in my head with a smile.
@@ -528,19 +502,18 @@
                         </div>
                     </div>
 
-                    <!-- Card 6: Just Being Herself -->
                     <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about just being yourself">
                         <div class="flip-card-inner">
-                            <div class="flip-card-front glass-card p-7 flex flex-col items-center justify-center text-center border border-white/10 hover:border-roseGlow/45 transition-colors">
+                            <div class="flip-card-front velvet-card p-7 flex flex-col items-center justify-center text-center hover:border-warmCoral/50 transition-colors">
                                 <div class="w-14 h-14 rounded-2xl bg-warmCoral/15 flex items-center justify-center mb-5 text-warmCoral">
                                     <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 15l-3.5 2 .67-3.9L6.3 10.3l3.95-.57L12 6l1.75 3.73 3.95.57-2.87 2.8.67 3.9L12 15z"/>
                                     </svg>
                                 </div>
                                 <h3 class="font-serif text-2xl font-semibold text-softCream mb-2">Just Being You</h3>
-                                <p class="text-xs uppercase tracking-widest text-warmCoral/80">Tap to reveal</p>
+                                <p class="text-xs uppercase tracking-widest text-warmCoral/85">Tap to reveal</p>
                             </div>
-                            <div class="flip-card-back glass-card p-7 flex flex-col justify-center text-center border border-warmCoral/50 bg-gradient-to-br from-warmCoral/20 via-[#1c152e] to-[#140f24]">
+                            <div class="flip-card-back velvet-card p-7 flex flex-col justify-center text-center border-warmCoral/55 bg-gradient-to-br from-[#2b1828] to-[#180f1e]">
                                 <h4 class="font-serif text-xl text-warmCoral mb-3">Completely Yourself</h4>
                                 <p class="text-sm sm:text-base text-softCream/90 leading-relaxed font-light">
                                     You never have to pretend or try to be anyone else. Every quirk, every little habit, and every piece of who you are is exactly what I fell in love with.
@@ -550,56 +523,48 @@
                     </div>
                 </div>
 
-                <!-- Interactive 25+ Reason Generator -->
-                <div class="max-w-3xl mx-auto glass-card rounded-3xl p-7 sm:p-10 border border-roseGlow/25 text-center reveal">
+                <div class="max-w-3xl mx-auto velvet-card rounded-3xl p-7 sm:p-10 text-center reveal">
                     <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-roseGlow/15 text-roseGlow text-xs font-semibold tracking-wider uppercase mb-5">
                         <span id="reason-counter">Reason 1 of 25</span>
                     </div>
 
                     <div class="min-h-[92px] flex items-center justify-center mb-7">
-                        <p id="reason-text" class="font-serif italic text-xl sm:text-2xl text-softCream leading-relaxed transition-opacity duration-300">
-                            "I love the way your face lights up when you're genuinely excited about something."
-                        </p>
+                        <p id="reason-text" class="font-serif italic text-xl sm:text-2xl text-softCream leading-relaxed transition-opacity duration-200"></p>
                     </div>
 
-                    <button id="next-reason-btn" type="button" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold shadow-lg shadow-roseGlow/25 hover:shadow-roseGlow/45 hover:-translate-y-0.5 active:translate-y-0 transition-all">
+                    <button id="next-reason-btn" type="button" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold transition-transform hover:-translate-y-0.5 active:translate-y-0">
                         Show Me Another Reason
                     </button>
                 </div>
             </div>
         </section>
 
-        <!-- 5. Interactive "How Much I Love You" Meter -->
         <section id="meter" class="py-20 sm:py-28 px-4 sm:px-6">
             <div class="max-w-3xl mx-auto reveal">
-                <div id="meter-card" class="glass-card rounded-3xl p-7 sm:p-12 border border-roseGlow/30 text-center relative overflow-hidden">
+                <div id="meter-card" class="velvet-card rounded-3xl p-7 sm:p-12 text-center">
                     <span class="text-xs uppercase tracking-[0.25em] text-warmCoral font-semibold">Official Scientific Measurement</span>
                     <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2 mb-3 text-softCream">How Much I Love You</h2>
                     <p class="text-softCream/65 text-sm sm:text-base mb-8">
                         Keep clicking the button below to measure it accurately.
                     </p>
 
-                    <!-- Percentage Display -->
-                    <div id="meter-percent" class="font-serif text-5xl sm:text-7xl font-bold gradient-text mb-4 transition-all duration-300">
+                    <div id="meter-percent" class="font-serif text-5xl sm:text-7xl font-bold gradient-text mb-4">
                         0%
                     </div>
 
-                    <!-- Progress Bar Container -->
                     <div class="w-full h-6 rounded-full bg-white/10 overflow-hidden p-1 mb-5 border border-white/10">
-                        <div id="meter-bar" class="h-full rounded-full bg-gradient-to-r from-roseGlow via-[#ff6b8b] to-warmCoral transition-all duration-500 ease-out" style="width: 0%;"></div>
+                        <div id="meter-bar" class="h-full rounded-full bg-gradient-to-r from-roseGlow to-warmCoral origin-left transition-transform duration-300" style="transform: scaleX(0);"></div>
                     </div>
 
-                    <!-- Status Message -->
                     <p id="meter-status" class="text-base sm:text-lg text-softCream/85 min-h-[3.5rem] flex items-center justify-center font-medium mb-8">
                         Ready when you are, Bella. Tap below to start measuring!
                     </p>
 
-                    <!-- Controls -->
                     <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                        <button id="measure-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold shadow-xl shadow-roseGlow/30 hover:shadow-roseGlow/50 hover:-translate-y-0.5 active:translate-y-0 transition-all">
+                        <button id="measure-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold transition-transform hover:-translate-y-0.5 active:translate-y-0">
                             Measure My Love
                         </button>
-                        <button id="reset-meter-btn" type="button" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-softCream/85 text-sm font-medium transition-all">
+                        <button id="reset-meter-btn" type="button" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-softCream/85 text-sm font-medium transition-colors">
                             Reset Meter
                         </button>
                     </div>
@@ -607,7 +572,6 @@
             </div>
         </section>
 
-        <!-- 6. "Open When..." Interactive Cards ("And Everything Else") -->
         <section id="open-when" class="py-20 sm:py-28 px-4 sm:px-6">
             <div class="max-w-6xl mx-auto">
                 <div class="text-center mb-14 reveal">
@@ -618,76 +582,75 @@
                     </p>
                 </div>
 
-                <!-- 6 Open When Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal">
-                    <button type="button" data-open-when="rough" class="open-when-btn group text-left glass-card rounded-2xl p-6 sm:p-7 border border-white/10 hover:border-roseGlow/55 hover:-translate-y-1 transition-all">
+                    <button type="button" data-open-when="miss" class="open-when-btn group text-left velvet-card rounded-2xl p-6 sm:p-7 hover:border-roseGlow/60 transition-transform hover:-translate-y-1">
                         <div class="flex items-center justify-between mb-5">
-                            <span class="w-11 h-11 rounded-xl bg-roseGlow/15 text-roseGlow flex items-center justify-center group-hover:scale-110 transition-transform">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                                </svg>
-                            </span>
-                            <span class="text-xs font-medium text-roseGlow/80 uppercase tracking-wider">Open Note</span>
-                        </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you're having a rough day</h3>
-                    </button>
-
-                    <button type="button" data-open-when="miss" class="open-when-btn group text-left glass-card rounded-2xl p-6 sm:p-7 border border-white/10 hover:border-warmCoral/55 hover:-translate-y-1 transition-all">
-                        <div class="flex items-center justify-between mb-5">
-                            <span class="w-11 h-11 rounded-xl bg-warmCoral/15 text-warmCoral flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <span class="w-11 h-11 rounded-xl bg-roseGlow/15 text-roseGlow flex items-center justify-center">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                                 </svg>
                             </span>
-                            <span class="text-xs font-medium text-warmCoral/80 uppercase tracking-wider">Open Note</span>
+                            <span class="text-xs font-medium text-roseGlow/85 uppercase tracking-wider">Open Note</span>
                         </div>
                         <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you miss me</h3>
                     </button>
 
-                    <button type="button" data-open-when="amazing" class="open-when-btn group text-left glass-card rounded-2xl p-6 sm:p-7 border border-white/10 hover:border-roseGlow/55 hover:-translate-y-1 transition-all">
+                    <button type="button" data-open-when="hard" class="open-when-btn group text-left velvet-card rounded-2xl p-6 sm:p-7 hover:border-warmCoral/60 transition-transform hover:-translate-y-1">
                         <div class="flex items-center justify-between mb-5">
-                            <span class="w-11 h-11 rounded-xl bg-roseGlow/15 text-roseGlow flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <span class="w-11 h-11 rounded-xl bg-warmCoral/15 text-warmCoral flex items-center justify-center">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                                 </svg>
                             </span>
-                            <span class="text-xs font-medium text-roseGlow/80 uppercase tracking-wider">Open Note</span>
+                            <span class="text-xs font-medium text-warmCoral/85 uppercase tracking-wider">Open Note</span>
                         </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you need a reminder of how amazing you are</h3>
+                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you had a hard day</h3>
                     </button>
 
-                    <button type="button" data-open-when="sleep" class="open-when-btn group text-left glass-card rounded-2xl p-6 sm:p-7 border border-white/10 hover:border-warmCoral/55 hover:-translate-y-1 transition-all">
+                    <button type="button" data-open-when="sleep" class="open-when-btn group text-left velvet-card rounded-2xl p-6 sm:p-7 hover:border-roseGlow/60 transition-transform hover:-translate-y-1">
                         <div class="flex items-center justify-between mb-5">
-                            <span class="w-11 h-11 rounded-xl bg-warmCoral/15 text-warmCoral flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <span class="w-11 h-11 rounded-xl bg-roseGlow/15 text-roseGlow flex items-center justify-center">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
                                 </svg>
                             </span>
-                            <span class="text-xs font-medium text-warmCoral/80 uppercase tracking-wider">Open Note</span>
+                            <span class="text-xs font-medium text-roseGlow/85 uppercase tracking-wider">Open Note</span>
                         </div>
                         <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you can't sleep</h3>
                     </button>
 
-                    <button type="button" data-open-when="smile" class="open-when-btn group text-left glass-card rounded-2xl p-6 sm:p-7 border border-white/10 hover:border-roseGlow/55 hover:-translate-y-1 transition-all">
+                    <button type="button" data-open-when="smile" class="open-when-btn group text-left velvet-card rounded-2xl p-6 sm:p-7 hover:border-warmCoral/60 transition-transform hover:-translate-y-1">
                         <div class="flex items-center justify-between mb-5">
-                            <span class="w-11 h-11 rounded-xl bg-roseGlow/15 text-roseGlow flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <span class="w-11 h-11 rounded-xl bg-warmCoral/15 text-warmCoral flex items-center justify-center">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
                             </span>
-                            <span class="text-xs font-medium text-roseGlow/80 uppercase tracking-wider">Open Note</span>
+                            <span class="text-xs font-medium text-warmCoral/85 uppercase tracking-wider">Open Note</span>
                         </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you want to smile</h3>
+                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you need a smile</h3>
                     </button>
 
-                    <button type="button" data-open-when="happy" class="open-when-btn group text-left glass-card rounded-2xl p-6 sm:p-7 border border-white/10 hover:border-warmCoral/55 hover:-translate-y-1 transition-all">
+                    <button type="button" data-open-when="doubt" class="open-when-btn group text-left velvet-card rounded-2xl p-6 sm:p-7 hover:border-roseGlow/60 transition-transform hover:-translate-y-1">
                         <div class="flex items-center justify-between mb-5">
-                            <span class="w-11 h-11 rounded-xl bg-warmCoral/15 text-warmCoral flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <span class="w-11 h-11 rounded-xl bg-roseGlow/15 text-roseGlow flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                                </svg>
+                            </span>
+                            <span class="text-xs font-medium text-roseGlow/85 uppercase tracking-wider">Open Note</span>
+                        </div>
+                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you doubt yourself</h3>
+                    </button>
+
+                    <button type="button" data-open-when="happy" class="open-when-btn group text-left velvet-card rounded-2xl p-6 sm:p-7 hover:border-warmCoral/60 transition-transform hover:-translate-y-1">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-11 h-11 rounded-xl bg-warmCoral/15 text-warmCoral flex items-center justify-center">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M12 8a4 4 0 100 8 4 4 0 000-8z"/>
                                 </svg>
                             </span>
-                            <span class="text-xs font-medium text-warmCoral/80 uppercase tracking-wider">Open Note</span>
+                            <span class="text-xs font-medium text-warmCoral/85 uppercase tracking-wider">Open Note</span>
                         </div>
                         <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you're happy</h3>
                     </button>
@@ -695,7 +658,6 @@
             </div>
         </section>
 
-        <!-- 7. "My Promises to You" & Playful Ending Widget -->
         <section id="promises" class="py-20 sm:py-28 px-4 sm:px-6">
             <div class="max-w-4xl mx-auto">
                 <div class="text-center mb-14 reveal">
@@ -703,9 +665,8 @@
                     <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2 text-softCream">My Promises to You</h2>
                 </div>
 
-                <!-- 6 Heartfelt Promises -->
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-20 reveal">
-                    <div class="glass-card rounded-2xl p-6 border border-white/10 flex items-start gap-4">
+                    <div class="velvet-card rounded-2xl p-6 flex items-start gap-4">
                         <span class="shrink-0 w-9 h-9 rounded-full bg-roseGlow/20 text-roseGlow flex items-center justify-center font-serif font-bold">1</span>
                         <div>
                             <h3 class="font-serif text-xl text-softCream mb-1.5">Always Listening</h3>
@@ -713,7 +674,7 @@
                         </div>
                     </div>
 
-                    <div class="glass-card rounded-2xl p-6 border border-white/10 flex items-start gap-4">
+                    <div class="velvet-card rounded-2xl p-6 flex items-start gap-4">
                         <span class="shrink-0 w-9 h-9 rounded-full bg-warmCoral/20 text-warmCoral flex items-center justify-center font-serif font-bold">2</span>
                         <div>
                             <h3 class="font-serif text-xl text-softCream mb-1.5">Always Making You Laugh</h3>
@@ -721,7 +682,7 @@
                         </div>
                     </div>
 
-                    <div class="glass-card rounded-2xl p-6 border border-white/10 flex items-start gap-4">
+                    <div class="velvet-card rounded-2xl p-6 flex items-start gap-4">
                         <span class="shrink-0 w-9 h-9 rounded-full bg-roseGlow/20 text-roseGlow flex items-center justify-center font-serif font-bold">3</span>
                         <div>
                             <h3 class="font-serif text-xl text-softCream mb-1.5">Always Supporting You</h3>
@@ -729,7 +690,7 @@
                         </div>
                     </div>
 
-                    <div class="glass-card rounded-2xl p-6 border border-white/10 flex items-start gap-4">
+                    <div class="velvet-card rounded-2xl p-6 flex items-start gap-4">
                         <span class="shrink-0 w-9 h-9 rounded-full bg-warmCoral/20 text-warmCoral flex items-center justify-center font-serif font-bold">4</span>
                         <div>
                             <h3 class="font-serif text-xl text-softCream mb-1.5">There on Good & Bad Days</h3>
@@ -737,7 +698,7 @@
                         </div>
                     </div>
 
-                    <div class="glass-card rounded-2xl p-6 border border-white/10 flex items-start gap-4">
+                    <div class="velvet-card rounded-2xl p-6 flex items-start gap-4">
                         <span class="shrink-0 w-9 h-9 rounded-full bg-roseGlow/20 text-roseGlow flex items-center justify-center font-serif font-bold">5</span>
                         <div>
                             <h3 class="font-serif text-xl text-softCream mb-1.5">Reminding You You're Loved</h3>
@@ -745,7 +706,7 @@
                         </div>
                     </div>
 
-                    <div class="glass-card rounded-2xl p-6 border border-white/10 flex items-start gap-4">
+                    <div class="velvet-card rounded-2xl p-6 flex items-start gap-4">
                         <span class="shrink-0 w-9 h-9 rounded-full bg-warmCoral/20 text-warmCoral flex items-center justify-center font-serif font-bold">6</span>
                         <div>
                             <h3 class="font-serif text-xl text-softCream mb-1.5">Never Taking You for Granted</h3>
@@ -754,23 +715,22 @@
                     </div>
                 </div>
 
-                <!-- Playful Interactive Ending Widget -->
-                <div class="glass-card rounded-3xl p-8 sm:p-12 border border-roseGlow/35 text-center reveal">
+                <div class="velvet-card rounded-3xl p-8 sm:p-12 text-center reveal">
                     <span class="inline-block px-3.5 py-1 rounded-full bg-warmCoral/15 text-warmCoral text-xs font-semibold uppercase tracking-widest mb-4">
                         One Last Thing
                     </span>
                     <h3 class="font-serif text-2xl sm:text-4xl font-bold text-softCream mb-4">
-                        Quick question, Bella: Do you know how much you mean to me?
+                        Do you know how much I love you?
                     </h3>
-                    <p id="question-response" class="text-base sm:text-lg text-roseGlow/95 min-h-[3.5rem] flex items-center justify-center font-medium mb-7 transition-all">
-                        Be honest now!
+                    <p id="question-response" class="text-base sm:text-lg text-roseGlow min-h-[3.5rem] flex items-center justify-center font-medium mb-7">
+                        Be honest now, Bella!
                     </p>
 
                     <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                        <button id="yes-know-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold shadow-xl shadow-roseGlow/30 hover:shadow-roseGlow/50 hover:-translate-y-0.5 transition-all">
+                        <button id="yes-know-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold transition-transform hover:-translate-y-0.5 active:translate-y-0">
                             Yes, I know! ♥
                         </button>
-                        <button id="tell-again-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/5 hover:bg-roseGlow/15 border border-white/15 hover:border-roseGlow/45 text-softCream font-semibold transition-all">
+                        <button id="tell-again-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/5 hover:bg-roseGlow/15 border border-white/15 hover:border-roseGlow/45 text-softCream font-semibold transition-colors">
                             Tell me again
                         </button>
                     </div>
@@ -779,15 +739,13 @@
         </section>
     </main>
 
-    <!-- 8. Heartfelt Footer -->
     <footer class="relative z-10 border-t border-white/10 py-10 px-4 text-center">
         <p class="font-serif italic text-lg text-softCream/90">Made just for Bella • Always & Forever</p>
         <p class="text-xs text-softCream/45 mt-2">Every pixel written with love.</p>
     </footer>
 
-    <!-- Modal Overlay for "Open When..." Cards -->
-    <div id="open-when-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div class="modal-content glass-card w-full max-w-lg rounded-3xl p-7 sm:p-9 border border-roseGlow/35 relative">
+    <div id="open-when-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-content velvet-card w-full max-w-lg rounded-3xl p-7 sm:p-9 border-roseGlow/40 relative">
             <button id="modal-close-btn" type="button" aria-label="Close modal" class="absolute top-5 right-5 p-2 rounded-xl text-softCream/60 hover:text-softCream hover:bg-white/10 transition-colors">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -800,26 +758,29 @@
 
             <div class="mt-8 pt-5 border-t border-white/10 flex items-center justify-between">
                 <span class="font-serif italic text-roseGlow">Always here for you ♥</span>
-                <button id="modal-done-btn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream text-sm font-semibold shadow-md shadow-roseGlow/25">
+                <button id="modal-done-btn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream text-sm font-semibold">
                     Close Note
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- JavaScript Logic -->
     <script>
-        /* =====================================================================
-           1. BACKGROUND CANVAS: TWINKLING STARS, FLOATING HEARTS & CONFETTI
-           ===================================================================== */
+        const HEART_API_BASE = 'https://api.counterapi.dev/v1/fluffytigerclaw-bella-hearts-8421/hearts';
+        const STORAGE_TOTAL_KEY = 'bella_shared_hearts_total';
+        const STORAGE_VISIT_KEY = 'bella_visit_hearts';
+
         const canvas = document.getElementById('bg-canvas');
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { alpha: true });
         let width = window.innerWidth;
         let height = window.innerHeight;
+        let animFrameId = null;
+        let calmMode = false;
 
         const stars = [];
         const ambientHearts = [];
         const burstParticles = [];
+        const MAX_BURST_PARTICLES = 20;
 
         function resizeCanvas() {
             width = window.innerWidth;
@@ -832,37 +793,33 @@
             stars.length = 0;
             ambientHearts.length = 0;
 
-            const starCount = Math.min(95, Math.floor((width * height) / 14000));
-            for (let i = 0; i < starCount; i++) {
+            for (let i = 0; i < 40; i++) {
                 stars.push({
                     x: Math.random() * width,
                     y: Math.random() * height,
-                    r: Math.random() * 1.5 + 0.4,
-                    alpha: Math.random() * 0.7 + 0.2,
-                    speed: Math.random() * 0.015 + 0.005,
+                    r: Math.random() * 1.4 + 0.5,
+                    alpha: Math.random() * 0.6 + 0.2,
+                    speed: Math.random() * 0.012 + 0.004,
                     phase: Math.random() * Math.PI * 2
                 });
             }
 
-            const heartCount = Math.min(18, Math.max(10, Math.floor(width / 90)));
-            for (let i = 0; i < heartCount; i++) {
+            for (let i = 0; i < 10; i++) {
                 ambientHearts.push({
                     x: Math.random() * width,
                     y: Math.random() * height,
-                    size: Math.random() * 7 + 5,
-                    speedY: Math.random() * 0.35 + 0.15,
-                    drift: Math.random() * 0.6 - 0.3,
-                    alpha: Math.random() * 0.22 + 0.08,
-                    color: Math.random() > 0.4 ? '#ff4d7d' : '#ff8a65'
+                    size: Math.random() * 6 + 6,
+                    speedY: Math.random() * 0.28 + 0.14,
+                    alpha: Math.random() * 0.18 + 0.08,
+                    color: i % 2 === 0 ? '#ff5c8a' : '#ff8fa3'
                 });
             }
         }
 
-        function drawHeartShape(c, x, y, size, color, alpha, rotation = 0) {
+        function drawHeartShape(c, x, y, size, color, alpha) {
             c.save();
             c.translate(x, y);
-            c.rotate(rotation);
-            c.globalAlpha = Math.max(0, Math.min(1, alpha));
+            c.globalAlpha = alpha;
             c.fillStyle = color;
             c.beginPath();
             const topCurveHeight = size * 0.3;
@@ -876,91 +833,128 @@
             c.restore();
         }
 
-        function spawnHeartBurst(x, y, count = 12, includeConfetti = false) {
-            const palette = ['#ff4d7d', '#ff8a65', '#fff5f7', '#ff6b9d', '#ffb347'];
-            for (let i = 0; i < count; i++) {
-                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
-                const speed = Math.random() * 4.5 + 1.8;
+        function spawnHeartBurst(x, y, count = 6) {
+            if (calmMode) return;
+            const palette = ['#ff5c8a', '#ff8fa3', '#fff5f7'];
+            const allowed = Math.min(count, MAX_BURST_PARTICLES - burstParticles.length);
+            for (let i = 0; i < allowed; i++) {
+                const angle = (Math.PI * 2 * i) / Math.max(1, allowed) + (Math.random() - 0.5) * 0.5;
+                const speed = Math.random() * 3.2 + 1.4;
                 burstParticles.push({
                     x,
                     y,
                     vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed - 1.5,
-                    gravity: 0.06,
-                    size: Math.random() * 9 + 7,
+                    vy: Math.sin(angle) * speed - 1.2,
+                    size: Math.random() * 6 + 7,
                     alpha: 1,
-                    decay: Math.random() * 0.012 + 0.008,
-                    rotation: (Math.random() - 0.5) * 0.6,
-                    rotSpeed: (Math.random() - 0.5) * 0.08,
-                    color: palette[Math.floor(Math.random() * palette.length)],
-                    type: includeConfetti && Math.random() > 0.5 ? 'confetti' : 'heart'
+                    decay: 0.02 + Math.random() * 0.012,
+                    color: palette[i % palette.length]
                 });
             }
         }
 
-        function animateCanvas() {
+        function drawStaticFrame() {
             ctx.clearRect(0, 0, width, height);
-
-            // Draw twinkling stars
-            for (const s of stars) {
-                s.phase += s.speed;
-                const currentAlpha = s.alpha * (0.55 + 0.45 * Math.sin(s.phase));
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i];
                 ctx.beginPath();
                 ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(255, 245, 247, ${currentAlpha})`;
+                ctx.fillStyle = `rgba(255, 245, 247, ${s.alpha})`;
+                ctx.fill();
+            }
+        }
+
+        function animateCanvas() {
+            if (document.hidden || calmMode) {
+                animFrameId = null;
+                return;
+            }
+
+            ctx.clearRect(0, 0, width, height);
+
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i];
+                s.phase += s.speed;
+                const a = s.alpha * (0.6 + 0.4 * Math.sin(s.phase));
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 245, 247, ${a})`;
                 ctx.fill();
             }
 
-            // Draw gentle floating ambient hearts
-            for (const h of ambientHearts) {
+            for (let i = 0; i < ambientHearts.length; i++) {
+                const h = ambientHearts[i];
                 h.y -= h.speedY;
-                h.x += Math.sin(h.y * 0.01) * 0.35 + h.drift * 0.2;
-                if (h.y < -20) {
-                    h.y = height + 20;
+                if (h.y < -18) {
+                    h.y = height + 18;
                     h.x = Math.random() * width;
                 }
                 drawHeartShape(ctx, h.x, h.y, h.size, h.color, h.alpha);
             }
 
-            // Draw interactive burst hearts & confetti
             for (let i = burstParticles.length - 1; i >= 0; i--) {
                 const p = burstParticles[i];
                 p.x += p.vx;
                 p.y += p.vy;
-                p.vy += p.gravity;
-                p.rotation += p.rotSpeed;
+                p.vy += 0.07;
                 p.alpha -= p.decay;
-
                 if (p.alpha <= 0) {
                     burstParticles.splice(i, 1);
                     continue;
                 }
-
-                if (p.type === 'heart') {
-                    drawHeartShape(ctx, p.x, p.y, p.size, p.color, p.alpha, p.rotation);
-                } else {
-                    ctx.save();
-                    ctx.translate(p.x, p.y);
-                    ctx.rotate(p.rotation);
-                    ctx.globalAlpha = p.alpha;
-                    ctx.fillStyle = p.color;
-                    ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-                    ctx.restore();
-                }
+                drawHeartShape(ctx, p.x, p.y, p.size, p.color, p.alpha);
             }
 
-            requestAnimationFrame(animateCanvas);
+            animFrameId = requestAnimationFrame(animateCanvas);
         }
 
-        // Click anywhere on background to spawn tiny floating heart sparkles
-        document.addEventListener('click', (e) => {
-            if (e.target.closest('button, a, .flip-card, #open-when-modal .modal-content')) return;
-            spawnHeartBurst(e.clientX, e.clientY, 7, false);
+        function startAnimation() {
+            if (!animFrameId && !document.hidden && !calmMode) {
+                animFrameId = requestAnimationFrame(animateCanvas);
+            }
+        }
+
+        function stopAnimation() {
+            if (animFrameId) {
+                cancelAnimationFrame(animFrameId);
+                animFrameId = null;
+            }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                stopAnimation();
+            } else {
+                startAnimation();
+                fetchSharedHearts();
+            }
         });
 
-        /* =====================================================================
-           2. MOBILE NAVIGATION MENU
-           ===================================================================== */
+        const calmModeBtn = document.getElementById('calm-mode-btn');
+        calmModeBtn.addEventListener('click', () => {
+            calmMode = !calmMode;
+            document.body.classList.toggle('calm-mode', calmMode);
+            calmModeBtn.setAttribute('aria-pressed', String(calmMode));
+            calmModeBtn.textContent = calmMode ? 'Calm Mode: On' : 'Calm Mode: Off';
+            if (calmMode) {
+                stopAnimation();
+                burstParticles.length = 0;
+                drawStaticFrame();
+            } else {
+                startAnimation();
+            }
+        });
+
+        let lastSparkleTime = 0;
+        document.addEventListener('click', (e) => {
+            if (calmMode) return;
+            if (e.target.closest('button, a, .flip-card, #open-when-modal .modal-content')) return;
+            const now = Date.now();
+            if (now - lastSparkleTime < 220) return;
+            lastSparkleTime = now;
+            spawnHeartBurst(e.clientX, e.clientY, 5);
+        });
+
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
         const menuIconOpen = document.getElementById('menu-icon-open');
@@ -980,23 +974,92 @@
             });
         });
 
-        /* =====================================================================
-           3. HERO "SEND A HEART" BUTTON & LIVE COUNTER
-           ===================================================================== */
-        let heartsSent = 0;
         const sendHeartBtn = document.getElementById('send-heart-btn');
-        const heartCounterEl = document.getElementById('heart-counter');
+        const refreshHeartsBtn = document.getElementById('refresh-hearts-btn');
+        const totalHeartCounterEl = document.getElementById('total-heart-counter');
+        const visitHeartCounterEl = document.getElementById('visit-heart-counter');
+        const syncStatusEl = document.getElementById('sync-status');
+        const syncDotEl = document.getElementById('sync-dot');
 
-        sendHeartBtn.addEventListener('click', (e) => {
-            heartsSent++;
-            heartCounterEl.textContent = heartsSent;
+        let totalHearts = Number(localStorage.getItem(STORAGE_TOTAL_KEY) || 0);
+        let visitHearts = Number(sessionStorage.getItem(STORAGE_VISIT_KEY) || 0);
+
+        function renderHeartCounts() {
+            totalHeartCounterEl.textContent = totalHearts.toLocaleString();
+            visitHeartCounterEl.textContent = visitHearts.toLocaleString();
+        }
+
+        function setSyncIndicator(state, text) {
+            syncStatusEl.textContent = text;
+            syncDotEl.className = 'w-2.5 h-2.5 rounded-full ' + (
+                state === 'ok' ? 'bg-emerald-400' :
+                state === 'syncing' ? 'bg-amber-300' : 'bg-roseGlow'
+            );
+        }
+
+        async function fetchSharedHearts(showManualFeedback = false) {
+            if (showManualFeedback) {
+                setSyncIndicator('syncing', 'Checking for new hearts...');
+            }
+            try {
+                const res = await fetch(HEART_API_BASE, { cache: 'no-store' });
+                if (res.status === 404) {
+                    setSyncIndicator('ok', 'Live & synced');
+                    return;
+                }
+                if (!res.ok) throw new Error('Sync error');
+                const data = await res.json();
+                const remoteCount = Number(data && typeof data.count === 'number' ? data.count : 0);
+                if (remoteCount >= totalHearts || showManualFeedback) {
+                    totalHearts = Math.max(remoteCount, 0);
+                    localStorage.setItem(STORAGE_TOTAL_KEY, String(totalHearts));
+                    renderHeartCounts();
+                }
+                setSyncIndicator('ok', 'Live & synced');
+            } catch (err) {
+                setSyncIndicator('offline', 'Saved locally');
+            }
+        }
+
+        async function incrementSharedHearts() {
+            totalHearts += 1;
+            visitHearts += 1;
+            localStorage.setItem(STORAGE_TOTAL_KEY, String(totalHearts));
+            sessionStorage.setItem(STORAGE_VISIT_KEY, String(visitHearts));
+            renderHeartCounts();
+            setSyncIndicator('syncing', 'Sending heart...');
+
+            try {
+                const res = await fetch(HEART_API_BASE + '/up', { cache: 'no-store' });
+                if (!res.ok) throw new Error('Increment failed');
+                const data = await res.json();
+                if (data && typeof data.count === 'number') {
+                    totalHearts = Math.max(totalHearts, data.count);
+                    localStorage.setItem(STORAGE_TOTAL_KEY, String(totalHearts));
+                    renderHeartCounts();
+                }
+                setSyncIndicator('ok', 'Heart synced ♥');
+            } catch (err) {
+                setSyncIndicator('offline', 'Saved locally');
+            }
+        }
+
+        sendHeartBtn.addEventListener('click', () => {
             const rect = sendHeartBtn.getBoundingClientRect();
-            spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, false);
+            spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 8);
+            incrementSharedHearts();
         });
 
-        /* =====================================================================
-           4. INTERACTIVE LOVE LETTER ENVELOPE
-           ===================================================================== */
+        refreshHeartsBtn.addEventListener('click', () => {
+            fetchSharedHearts(true);
+        });
+
+        setInterval(() => {
+            if (!document.hidden) {
+                fetchSharedHearts(false);
+            }
+        }, 15000);
+
         const envelopeBtn = document.getElementById('envelope-btn');
         const envelopeHint = document.getElementById('envelope-hint');
         const letterPanel = document.getElementById('letter-panel');
@@ -1012,7 +1075,7 @@
 
             if (isLetterOpen) {
                 const rect = envelopeBtn.getBoundingClientRect();
-                spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 18, false);
+                spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 8);
             }
         }
 
@@ -1022,9 +1085,6 @@
             envelopeBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
 
-        /* =====================================================================
-           5. 3D FLIP CARDS & 25-REASON GENERATOR
-           ===================================================================== */
         document.querySelectorAll('.flip-card').forEach((card) => {
             const flip = () => card.classList.toggle('flipped');
             card.addEventListener('click', flip);
@@ -1064,31 +1124,48 @@
             "I love you simply because you're Bella—and there is nobody else in the world like you."
         ];
 
-        let currentReasonIndex = 0;
+        let shuffledReasons = [];
+        let reasonPointer = 0;
         const reasonCounterEl = document.getElementById('reason-counter');
         const reasonTextEl = document.getElementById('reason-text');
         const nextReasonBtn = document.getElementById('next-reason-btn');
 
+        function shuffleReasons() {
+            shuffledReasons = reasonsList.slice();
+            for (let i = shuffledReasons.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const temp = shuffledReasons[i];
+                shuffledReasons[i] = shuffledReasons[j];
+                shuffledReasons[j] = temp;
+            }
+            reasonPointer = 0;
+        }
+
+        function showCurrentReason() {
+            reasonCounterEl.textContent = `Reason ${reasonPointer + 1} of ${shuffledReasons.length}`;
+            reasonTextEl.textContent = `"${shuffledReasons[reasonPointer]}"`;
+        }
+
         nextReasonBtn.addEventListener('click', () => {
-            currentReasonIndex = (currentReasonIndex + 1) % reasonsList.length;
+            reasonPointer += 1;
+            if (reasonPointer >= shuffledReasons.length) {
+                shuffleReasons();
+            }
             reasonTextEl.style.opacity = '0';
             setTimeout(() => {
-                reasonCounterEl.textContent = `Reason ${currentReasonIndex + 1} of ${reasonsList.length}`;
-                reasonTextEl.textContent = `"${reasonsList[currentReasonIndex]}"`;
+                showCurrentReason();
                 reasonTextEl.style.opacity = '1';
-            }, 200);
+            }, 160);
         });
 
-        /* =====================================================================
-           6. INTERACTIVE "HOW MUCH I LOVE YOU" METER
-           ===================================================================== */
         const meterStages = [
-            { percent: '25%', width: '25%', msg: "Warming up... that's barely scratching the surface!" },
-            { percent: '60%', width: '60%', msg: "Getting closer, Bella, keep clicking..." },
-            { percent: '100%', width: '100%', msg: "100%! Wait... that's still nowhere near enough." },
-            { percent: '500%', width: '100%', msg: "Whoa, the needle is bending! Definitely way past 100%." },
-            { percent: '10,000%', width: '100%', msg: "Warning: Love levels critically high! System overheating!" },
-            { percent: '∞%', width: '100%', msg: "∞% — Error: Too much love to calculate! You broke the meter, Bella ♥", overflow: true }
+            { percent: '25%', scale: 0.25, msg: "Warming up... that's barely scratching the surface!" },
+            { percent: '50%', scale: 0.50, msg: "Halfway? Not even close, Bella. Keep going!" },
+            { percent: '100%', scale: 1.0, msg: "100%! Wait... that's still nowhere near enough." },
+            { percent: '500%', scale: 1.0, msg: "Whoa, the needle is bending! Way past 100%." },
+            { percent: '2,500%', scale: 1.0, msg: "Careful—love levels are climbing off the charts!" },
+            { percent: '10,000%', scale: 1.0, msg: "Warning: Love levels critically high! System overheating!" },
+            { percent: '∞%', scale: 1.0, msg: "∞% — Error: Too much love to calculate! You broke the meter, Bella ♥", overflow: true }
         ];
 
         let meterStep = -1;
@@ -1101,28 +1178,23 @@
 
         measureBtn.addEventListener('click', () => {
             if (meterStep < meterStages.length - 1) {
-                meterStep++;
+                meterStep += 1;
                 const stage = meterStages[meterStep];
                 meterPercentEl.textContent = stage.percent;
-                meterBarEl.style.width = stage.width;
+                meterBarEl.style.transform = `scaleX(${stage.scale})`;
                 meterStatusEl.textContent = stage.msg;
 
+                const rect = measureBtn.getBoundingClientRect();
                 if (stage.overflow) {
                     meterCard.classList.remove('animate-shake');
-                    void meterCard.offsetWidth; // trigger reflow
+                    void meterCard.offsetWidth;
                     meterCard.classList.add('animate-shake');
                     measureBtn.textContent = 'Maximum Love Reached ♥';
                     measureBtn.disabled = true;
                     measureBtn.classList.add('opacity-75', 'cursor-not-allowed');
-
-                    // Celebratory canvas confetti & heart burst
-                    const rect = meterCard.getBoundingClientRect();
-                    spawnHeartBurst(rect.left + rect.width * 0.25, rect.top + rect.height * 0.4, 28, true);
-                    spawnHeartBurst(rect.left + rect.width * 0.75, rect.top + rect.height * 0.4, 28, true);
-                    spawnHeartBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.3, 35, true);
+                    spawnHeartBurst(rect.left + rect.width / 2, rect.top, 14);
                 } else {
-                    const rect = measureBtn.getBoundingClientRect();
-                    spawnHeartBurst(rect.left + rect.width / 2, rect.top, 8, false);
+                    spawnHeartBurst(rect.left + rect.width / 2, rect.top, 5);
                 }
             }
         });
@@ -1130,7 +1202,7 @@
         resetMeterBtn.addEventListener('click', () => {
             meterStep = -1;
             meterPercentEl.textContent = '0%';
-            meterBarEl.style.width = '0%';
+            meterBarEl.style.transform = 'scaleX(0)';
             meterStatusEl.textContent = 'Ready when you are, Bella. Tap below to start measuring!';
             measureBtn.textContent = 'Measure My Love';
             measureBtn.disabled = false;
@@ -1138,18 +1210,7 @@
             meterCard.classList.remove('animate-shake');
         });
 
-        /* =====================================================================
-           7. "OPEN WHEN..." MODAL LETTERS
-           ===================================================================== */
         const openWhenNotes = {
-            rough: {
-                title: "When You're Having a Rough Day",
-                paragraphs: [
-                    "Take a slow, deep breath, Bella. I'm so sorry today has been heavy, and I wish I could reach right through this screen and pull you into the biggest hug.",
-                    "You don't have to carry everything all at once, and you don't have to pretend you're okay when you're tired. Bad days don't erase how strong, capable, and wonderful you are.",
-                    "Let today be over as soon as it can. Drink some water, wrap yourself in something cozy, and remember that I'm always in your corner—ready to listen, distract you, or just sit with you until it feels lighter."
-                ]
-            },
             miss: {
                 title: "When You Miss Me",
                 paragraphs: [
@@ -1158,12 +1219,12 @@
                     "Count down the hours with me until I get to see your smile again. Until then, send me a text or call me—I'm always just a second away."
                 ]
             },
-            amazing: {
-                title: "When You Need a Reminder of How Amazing You Are",
+            hard: {
+                title: "When You Had a Hard Day",
                 paragraphs: [
-                    "In case your brain is being way too hard on you today, let me set the record straight: you are extraordinary, Bella.",
-                    "You are kind, funny, smart, beautiful inside and out, and you bring so much light into the lives of everyone lucky enough to know you.",
-                    "You don't have to be perfect to be deeply loved. Just being you—exactly as you are right now—is more than enough, and I am endlessly proud of you."
+                    "Take a slow, deep breath, Bella. I'm so sorry today has been heavy, and I wish I could reach right through this screen and pull you into the biggest hug.",
+                    "You don't have to carry everything all at once, and you don't have to pretend you're okay when you're tired. Hard days don't erase how strong, capable, and wonderful you are.",
+                    "Let today be over as soon as it can. Drink some water, wrap yourself in something cozy, and remember that I'm always in your corner—ready to listen, distract you, or just sit with you until it feels lighter."
                 ]
             },
             sleep: {
@@ -1175,11 +1236,19 @@
                 ]
             },
             smile: {
-                title: "When You Want to Smile",
+                title: "When You Need a Smile",
                 paragraphs: [
                     "Here is your official reminder that somewhere right now, I'm probably thinking about you with a ridiculous grin on my face.",
                     "Think about our funniest inside jokes, the times we couldn't stop laughing over something completely silly, and all the fun adventures we still have ahead of us.",
                     "Also—just in case you forgot—you have the prettiest smile in the world, and I hope this little note just brought it out."
+                ]
+            },
+            doubt: {
+                title: "When You Doubt Yourself",
+                paragraphs: [
+                    "In case your brain is being way too hard on you today, let me set the record straight: you are extraordinary, Bella.",
+                    "You are kind, funny, smart, beautiful inside and out, and you bring so much light into the lives of everyone lucky enough to know you.",
+                    "You don't have to be perfect to be deeply loved. Just being you—exactly as you are right now—is more than enough, and I am endlessly proud of you."
                 ]
             },
             happy: {
@@ -1227,9 +1296,6 @@
             }
         });
 
-        /* =====================================================================
-           8. PLAYFUL ENDING WIDGET
-           ===================================================================== */
         const yesKnowBtn = document.getElementById('yes-know-btn');
         const tellAgainBtn = document.getElementById('tell-again-btn');
         const questionResponseEl = document.getElementById('question-response');
@@ -1245,40 +1311,45 @@
         yesKnowBtn.addEventListener('click', () => {
             questionResponseEl.textContent = "Good! Because I love you endlessly, Bella — today, tomorrow, and always. ♥";
             const rect = yesKnowBtn.getBoundingClientRect();
-            spawnHeartBurst(rect.left + rect.width / 2, rect.top, 36, true);
-            spawnHeartBurst(window.innerWidth * 0.25, window.innerHeight * 0.5, 22, true);
-            spawnHeartBurst(window.innerWidth * 0.75, window.innerHeight * 0.5, 22, true);
+            spawnHeartBurst(rect.left + rect.width / 2, rect.top, 12);
         });
 
         tellAgainBtn.addEventListener('click', () => {
             questionResponseEl.textContent = sweetCompliments[complimentIndex];
             complimentIndex = (complimentIndex + 1) % sweetCompliments.length;
             const rect = tellAgainBtn.getBoundingClientRect();
-            spawnHeartBurst(rect.left + rect.width / 2, rect.top, 10, false);
+            spawnHeartBurst(rect.left + rect.width / 2, rect.top, 6);
         });
 
-        /* =====================================================================
-           9. SCROLL REVEAL (INTERSECTION OBSERVER) & INITIALIZATION
-           ===================================================================== */
         const revealObserver = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting) {
                     entry.target.classList.add('visible');
+                    revealObserver.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.12 });
+        }, { threshold: 0.1 });
 
         document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
 
+        let resizeTimer = null;
         window.addEventListener('resize', () => {
-            resizeCanvas();
-            initBackgroundParticles();
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                resizeCanvas();
+                initBackgroundParticles();
+                if (calmMode) drawStaticFrame();
+            }, 150);
         });
 
         window.onload = function () {
             resizeCanvas();
             initBackgroundParticles();
-            animateCanvas();
+            shuffleReasons();
+            showCurrentReason();
+            renderHeartCounts();
+            fetchSharedHearts(false);
+            startAnimation();
         };
     </script>
 </body>
