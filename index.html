@@ -295,7 +295,10 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <div class="flex items-center gap-2">
                             <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>
-                            <span id="sync-status" class="text-xs font-medium text-softCream/75">Connecting...</span>
+                            <span id="sync-status" class="text-xs font-medium text-softCream/75">Connecting global sync...</span>
+                            <button id="refresh-sync-btn" type="button" class="ml-1 px-2 py-0.5 rounded-md text-[11px] bg-white/5 hover:bg-roseGlow/20 text-softCream/75 hover:text-softCream border border-white/10 transition-colors">
+                                Refresh
+                            </button>
                         </div>
                         <div class="flex items-center gap-1.5 text-xs">
                             <span class="text-softCream/60">I am:</span>
@@ -461,7 +464,7 @@
 
                     <!-- Connection / User ID Info -->
                     <div class="px-5 py-2.5 bg-midnight/80 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-softCream/45">
-                        <span id="chat-helper-note">Messages sync in real time between both of you.</span>
+                        <span id="chat-helper-note">Global live chat &amp; hearts sync automatically between both of you.</span>
                         <span id="user-id-display" class="font-mono"></span>
                     </div>
                 </div>
@@ -841,22 +844,42 @@
         </div>
     </div>
 
+    <!-- Live Incoming Heart / Message Toast -->
+    <div id="live-toast" aria-live="polite" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 max-w-xs">
+        <div class="velvet-card rounded-2xl px-4 py-3 border border-roseGlow/50 flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-roseGlow shrink-0"></span>
+            <p id="live-toast-text" class="text-xs sm:text-sm font-medium text-softCream"></p>
+        </div>
+    </div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, addDoc, collection, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Optional: If hosting on GitHub Pages, paste your own free Firebase web app config object below
-        // (e.g., { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." })
+        // Optional: Paste a Firebase web app config here if you want permanent multi-month history on GitHub Pages.
+        // When left as null on GitHub Pages, the site automatically uses the free zero-config global live relay below!
         const GITHUB_FIREBASE_CONFIG = null;
+
+        // Unique global channel shared automatically between your device and Bella's device on GitHub Pages
+        const GLOBAL_LIVE_CHANNEL = 'for-bella-fluffytigerclaw-83924b';
+        const NTFY_BASE_URL = `https://ntfy.sh/${GLOBAL_LIVE_CHANNEL}`;
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'for-bella-github';
         let db = null;
         let auth = null;
         let currentUser = null;
-        let currentRole = 'Bella'; // Toggle between 'Bella' and 'Me'
+        let syncMode = 'relay'; // 'firestore' in preview/configured mode, 'relay' on GitHub Pages
+        let liveEventSource = null;
+        const seenEventIds = new Set();
 
-        // In-memory state (automatically kept in sync with cloud storage when connected)
+        // Automatically pick "Me" if the URL contains ?me=1 or ?role=me, otherwise default to "Bella"
+        const urlParams = new URLSearchParams(window.location.search);
+        let currentRole = (urlParams.get('me') === '1' || (urlParams.get('role') || '').toLowerCase() === 'me')
+            ? 'Me'
+            : 'Bella';
+
+        // In-memory state kept in sync globally across devices
         let heartState = { total: 0, bella: 0, me: 0, lastSender: '' };
         let messagesList = [];
 
@@ -1016,9 +1039,23 @@
                 stopAnimation();
             } else {
                 startAnimation();
+                if (syncMode === 'relay') {
+                    pollGlobalRelay();
+                    if (!liveEventSource || liveEventSource.readyState === EventSource.CLOSED) {
+                        connectGlobalRelayStream();
+                    }
+                }
             }
         });
 
+        // Subtle heart burst when clicking non-interactive background areas
+        document.addEventListener('click', (e) => {
+            if (calmMode) return;
+            if (e.target.closest('button, a, input, textarea, .flip-card, #open-when-modal')) return;
+            spawnHeartBurst(e.clientX, e.clientY, 4);
+        });
+
+        // Calm Mode Toggle
         const calmModeBtn = document.getElementById('calm-mode-btn');
         calmModeBtn.addEventListener('click', () => {
             calmMode = !calmMode;
@@ -1034,401 +1071,127 @@
             }
         });
 
-        let lastSparkleTime = 0;
-        document.addEventListener('click', (e) => {
-            if (calmMode) return;
-            if (e.target.closest('button, a, .flip-card, #open-when-modal .modal-content')) return;
-            const now = Date.now();
-            if (now - lastSparkleTime < 220) return;
-            lastSparkleTime = now;
-            spawnHeartBurst(e.clientX, e.clientY, 5);
-        });
-
+        // Mobile Navigation Menu
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
         const menuIconOpen = document.getElementById('menu-icon-open');
         const menuIconClose = document.getElementById('menu-icon-close');
 
+        function setMobileMenuOpen(open) {
+            mobileMenu.classList.toggle('hidden', !open);
+            menuIconOpen.classList.toggle('hidden', open);
+            menuIconClose.classList.toggle('hidden', !open);
+        }
+
         mobileMenuBtn.addEventListener('click', () => {
-            const isHidden = mobileMenu.classList.toggle('hidden');
-            menuIconOpen.classList.toggle('hidden', !isHidden);
-            menuIconClose.classList.toggle('hidden', isHidden);
+            setMobileMenuOpen(mobileMenu.classList.contains('hidden'));
         });
 
         document.querySelectorAll('.mobile-link').forEach((link) => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.add('hidden');
-                menuIconOpen.classList.remove('hidden');
-                menuIconClose.classList.add('hidden');
-            });
+            link.addEventListener('click', () => setMobileMenuOpen(false));
         });
 
-        const sendHeartBtn = document.getElementById('send-heart-btn');
-        const totalHeartCounterEl = document.getElementById('total-heart-counter');
-        const bellaHeartCounterEl = document.getElementById('bella-heart-counter');
-        const meHeartCounterEl = document.getElementById('me-heart-counter');
-        const lastHeartNoteEl = document.getElementById('last-heart-note');
-        const syncStatusEl = document.getElementById('sync-status');
-        const syncDotEl = document.getElementById('sync-dot');
-
-        const messagesFeedEl = document.getElementById('messages-feed');
-        const messageForm = document.getElementById('message-form');
-        const messageInput = document.getElementById('message-input');
-        const chatSyncLabelEl = document.getElementById('chat-sync-label');
-        const chatHelperNoteEl = document.getElementById('chat-helper-note');
-        const userIdDisplayEl = document.getElementById('user-id-display');
-
-        // Keep all "I am: Bella / Me" buttons in sync across the page
-        function setActiveRole(role) {
-            currentRole = role;
-            document.querySelectorAll('.role-toggle-btn').forEach((btn) => {
-                const isSelected = btn.dataset.role === role;
-                btn.classList.toggle('bg-roseGlow', isSelected);
-                btn.classList.toggle('text-softCream', isSelected);
-                btn.classList.toggle('bg-white/5', !isSelected);
-                btn.classList.toggle('text-softCream/75', !isSelected);
-            });
-            messageInput.placeholder = role === 'Bella'
-                ? 'Write a sweet message as Bella...'
-                : 'Write a sweet message to Bella...';
-        }
-
-        document.querySelectorAll('.role-toggle-btn').forEach((btn) => {
-            btn.addEventListener('click', () => setActiveRole(btn.dataset.role));
-        });
-
-        function setSyncIndicator(state, text) {
-            syncStatusEl.textContent = text;
-            chatSyncLabelEl.textContent = text;
-            syncDotEl.className = 'w-2.5 h-2.5 rounded-full ' + (
-                state === 'ok' ? 'bg-emerald-400' :
-                state === 'syncing' ? 'bg-amber-300' : 'bg-roseGlow'
-            );
-        }
-
-        function renderHeartCounts() {
-            totalHeartCounterEl.textContent = heartState.total.toLocaleString();
-            bellaHeartCounterEl.textContent = heartState.bella.toLocaleString();
-            meHeartCounterEl.textContent = heartState.me.toLocaleString();
-            if (heartState.lastSender) {
-                lastHeartNoteEl.textContent = `Last heart sent by ${heartState.lastSender} ♥`;
-            }
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        function formatTime(timestamp) {
-            if (!timestamp) return '';
-            const d = new Date(timestamp);
-            return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-        }
-
-        function renderMessages() {
-            if (!messagesList.length) {
-                messagesFeedEl.innerHTML = `
-                    <div class="text-center py-12 text-softCream/50 text-sm">
-                        No messages yet — send the very first note below ♥
-                    </div>
-                `;
-                return;
-            }
-
-            // Sort messages chronologically in JavaScript memory
-            const sorted = messagesList.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-
-            messagesFeedEl.innerHTML = sorted.map((msg) => {
-                const isFromMe = msg.sender === 'Me';
-                const alignClass = isFromMe ? 'items-end' : 'items-start';
-                const bubbleClass = isFromMe
-                    ? 'bg-gradient-to-r from-roseGlow to-warmCoral text-softCream rounded-2xl rounded-br-sm'
-                    : 'bg-velvet border border-roseGlow/30 text-softCream rounded-2xl rounded-bl-sm';
-                const senderLabel = msg.sender === 'Bella' ? 'Bella ♥' : 'Me';
-
-                return `
-                    <div class="flex flex-col ${alignClass}">
-                        <div class="flex items-center gap-2 mb-1 px-1">
-                            <span class="text-[11px] font-semibold ${isFromMe ? 'text-warmCoral' : 'text-roseGlow'}">${escapeHtml(senderLabel)}</span>
-                            <span class="text-[10px] text-softCream/45">${escapeHtml(formatTime(msg.createdAt))}</span>
-                        </div>
-                        <div class="max-w-[82%] px-4 py-2.5 text-sm sm:text-base leading-relaxed break-words ${bubbleClass}">
-                            ${escapeHtml(msg.text)}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            messagesFeedEl.scrollTop = messagesFeedEl.scrollHeight;
-        }
-
-        // Connect to real-time cloud backend (with strict auth-first and path rules)
-        async function initRealtimeBackend() {
-            let firebaseConfig = null;
-            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                try {
-                    firebaseConfig = JSON.parse(__firebase_config);
-                } catch (e) {
-                    firebaseConfig = null;
-                }
-            } else if (GITHUB_FIREBASE_CONFIG) {
-                firebaseConfig = GITHUB_FIREBASE_CONFIG;
-            }
-
-            if (!firebaseConfig) {
-                setSyncIndicator('offline', 'Local preview mode');
-                chatHelperNoteEl.textContent = 'Add your free cloud config in index.html to sync live on GitHub Pages.';
-                return;
-            }
-
-            try {
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                // RULE 3: Authenticate FIRST before any database reads/writes
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-                currentUser = auth.currentUser;
-                if (!currentUser) return;
-
-                userIdDisplayEl.textContent = `ID: ${currentUser.uid}`;
-                setSyncIndicator('ok', 'Live & synced ♥');
-
-                // RULE 1: Strict public data paths
-                const heartsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
-                onSnapshot(
-                    heartsDocRef,
-                    (snap) => {
-                        if (snap.exists()) {
-                            const data = snap.data();
-                            heartState.total = Number(data.total || 0);
-                            heartState.bella = Number(data.bella || 0);
-                            heartState.me = Number(data.me || 0);
-                            heartState.lastSender = data.lastSender || '';
-                            renderHeartCounts();
-                        }
-                    },
-                    (err) => {
-                        console.error('Hearts listener error:', err);
-                        setSyncIndicator('offline', 'Sync paused');
-                    }
-                );
-
-                // RULE 2: Simple collection listener (no orderBy/where); sort in JS memory
-                const messagesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bella_messages');
-                onSnapshot(
-                    messagesColRef,
-                    (snapshot) => {
-                        messagesList = snapshot.docs.map((d) => ({
-                            id: d.id,
-                            ...d.data()
-                        }));
-                        renderMessages();
-                    },
-                    (err) => {
-                        console.error('Messages listener error:', err);
-                        setSyncIndicator('offline', 'Chat sync paused');
-                    }
-                );
-            } catch (err) {
-                console.error('Realtime init error:', err);
-                setSyncIndicator('offline', 'Local preview mode');
-            }
-        }
-
-        async function sendHeart() {
-            const sender = currentRole;
-            // Optimistic in-memory update
-            heartState.total += 1;
-            if (sender === 'Bella') {
-                heartState.bella += 1;
-            } else {
-                heartState.me += 1;
-            }
-            heartState.lastSender = sender;
-            renderHeartCounts();
-
-            if (!currentUser || !db) return;
-
-            try {
-                const heartsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
-                const updatePayload = {
-                    total: increment(1),
-                    lastSender: sender,
-                    updatedAt: Date.now()
-                };
-                if (sender === 'Bella') {
-                    updatePayload.bella = increment(1);
-                } else {
-                    updatePayload.me = increment(1);
-                }
-                await setDoc(heartsDocRef, updatePayload, { merge: true });
-            } catch (err) {
-                console.error('Failed to sync heart:', err);
-            }
-        }
-
-        async function sendMessage(text) {
-            const cleaned = text.trim();
-            if (!cleaned) return;
-
-            const newMessage = {
-                sender: currentRole,
-                text: cleaned,
-                createdAt: Date.now(),
-                uid: currentUser ? currentUser.uid : 'local'
-            };
-
-            // If running in local preview mode without cloud config, display immediately in memory
-            if (!currentUser || !db) {
-                messagesList.push(newMessage);
-                renderMessages();
-                return;
-            }
-
-            try {
-                const messagesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bella_messages');
-                await addDoc(messagesColRef, newMessage);
-            } catch (err) {
-                console.error('Failed to send message:', err);
-            }
-        }
-
-        sendHeartBtn.addEventListener('click', () => {
-            const rect = sendHeartBtn.getBoundingClientRect();
-            spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 8);
-            sendHeart();
-        });
-
-        messageForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const text = messageInput.value;
-            if (!text.trim()) return;
-            messageInput.value = '';
-            sendMessage(text);
-        });
-
-        document.querySelectorAll('.quick-msg-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                sendMessage(btn.dataset.quickMsg || '');
-            });
-        });
-
+        // Interactive Sealed Love Letter
         const envelopeBtn = document.getElementById('envelope-btn');
         const envelopeHint = document.getElementById('envelope-hint');
         const letterPanel = document.getElementById('letter-panel');
         const closeLetterBtn = document.getElementById('close-letter-btn');
         let isLetterOpen = false;
 
-        function toggleLetter(openState) {
-            isLetterOpen = openState;
-            envelopeBtn.classList.toggle('envelope-open', isLetterOpen);
-            envelopeBtn.setAttribute('aria-expanded', String(isLetterOpen));
-            letterPanel.classList.toggle('open', isLetterOpen);
-            envelopeHint.textContent = isLetterOpen ? 'Letter Opened ♥' : 'Click to Open';
-
-            if (isLetterOpen) {
+        function setLetterOpen(open) {
+            isLetterOpen = open;
+            envelopeBtn.classList.toggle('envelope-open', open);
+            envelopeBtn.setAttribute('aria-expanded', String(open));
+            envelopeHint.textContent = open ? 'Letter Opened ♥' : 'Click to Open';
+            letterPanel.classList.toggle('open', open);
+            if (open) {
                 const rect = envelopeBtn.getBoundingClientRect();
-                spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 8);
+                spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
             }
         }
 
-        envelopeBtn.addEventListener('click', () => toggleLetter(!isLetterOpen));
+        envelopeBtn.addEventListener('click', () => setLetterOpen(!isLetterOpen));
         closeLetterBtn.addEventListener('click', () => {
-            toggleLetter(false);
+            setLetterOpen(false);
             envelopeBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
 
+        // 3D Flip Cards
         document.querySelectorAll('.flip-card').forEach((card) => {
-            const flip = () => card.classList.toggle('flipped');
-            card.addEventListener('click', flip);
+            const toggleFlip = () => card.classList.toggle('flipped');
+            card.addEventListener('click', toggleFlip);
             card.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    flip();
+                    toggleFlip();
                 }
             });
         });
 
-        const reasonsList = [
-            "I love the way your face lights up when you're genuinely excited about something.",
-            "I love how safe and at home I feel whenever I'm right next to you.",
-            "I love your laugh—especially the one that happens when you're trying not to laugh.",
-            "I love how thoughtful you are about the little things most people would overlook.",
-            "I love that even doing absolutely nothing with you is still the best part of my week.",
-            "I love the way you care so fiercely for the people you love.",
-            "I love how easy it is to be completely myself around you without ever holding back.",
-            "I love your sense of humor and all the inside jokes that only we understand.",
-            "I love the way you look at me when you think I'm not paying attention.",
-            "I love how you make every ordinary day feel like something worth remembering.",
-            "I love your voice—hearing it at the end of a long day instantly calms me down.",
-            "I love how strong and resilient you are, even on days when you doubt yourself.",
-            "I love the way your eyes sparkle when you talk about your favorite things.",
-            "I love how kind you are to everyone you meet, just because that's who you are.",
-            "I love that you're the first person I want to text the second something good or funny happens.",
-            "I love the warmth you bring into every room you walk into.",
-            "I love how you inspire me to be a better, kinder, more patient person every day.",
-            "I love the little sleepy version of you when we stay up talking way too late.",
-            "I love how genuinely happy you get for other people's success.",
-            "I love the way you make me feel understood without me even having to explain everything.",
-            "I love how every memory I have with you is one I want to keep forever.",
-            "I love your curiosity, your creativity, and the way your mind works.",
-            "I love how holding your hand makes every stressful thought quiet down.",
-            "I love that with you, the future is something I'm genuinely excited about.",
-            "I love you simply because you're Bella—and there is nobody else in the world like you."
+        // 25-Reason Generator
+        const baseReasons = [
+            "Because your smile can instantly turn my worst day into my best one.",
+            "Because you have the kindest, most genuine heart of anyone I know.",
+            "Because even sitting in silence with you feels warm and peaceful.",
+            "Because you make me laugh harder than anyone else ever could.",
+            "Because of the little way your eyes light up when you talk about things you love.",
+            "Because you listen to me without ever making me feel small or unheard.",
+            "Because every ordinary day feels like an adventure when I'm with you.",
+            "Because you inspire me to be a better, softer, stronger version of myself.",
+            "Because I can be 100% myself around you without ever pretending.",
+            "Because your voice is my favorite sound in the entire world.",
+            "Because you care about the little details that most people miss.",
+            "Because holding your hand feels like coming home.",
+            "Because you bring out the best in everyone lucky enough to know you.",
+            "Because thinking of you makes even boring afternoons feel bright.",
+            "Because of your resilience and quiet strength when things get tough.",
+            "Because you remember the tiny things I say in passing.",
+            "Because every time my phone lights up with your name, I smile automatically.",
+            "Because you are effortlessly beautiful inside and out.",
+            "Because you make the future something I'm genuinely excited for.",
+            "Because you're not just my girlfriend—you're my best friend.",
+            "Because your hugs fix things that words never could.",
+            "Because you make love feel safe, easy, and deeply real.",
+            "Because I learn something new to adore about you every single week.",
+            "Because no matter where we are, as long as I'm with you, I'm in my favorite place.",
+            "Because out of everyone in the entire world, you're the only one I want by my side."
         ];
+        let shuffledReasons = [...baseReasons];
+        let reasonIndex = 0;
 
-        let shuffledReasons = [];
-        let reasonPointer = 0;
         const reasonCounterEl = document.getElementById('reason-counter');
         const reasonTextEl = document.getElementById('reason-text');
         const nextReasonBtn = document.getElementById('next-reason-btn');
 
         function shuffleReasons() {
-            shuffledReasons = reasonsList.slice();
+            shuffledReasons = [...baseReasons];
             for (let i = shuffledReasons.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                const temp = shuffledReasons[i];
-                shuffledReasons[i] = shuffledReasons[j];
-                shuffledReasons[j] = temp;
+                [shuffledReasons[i], shuffledReasons[j]] = [shuffledReasons[j], shuffledReasons[i]];
             }
-            reasonPointer = 0;
+            reasonIndex = 0;
         }
 
         function showCurrentReason() {
-            reasonCounterEl.textContent = `Reason ${reasonPointer + 1} of ${shuffledReasons.length}`;
-            reasonTextEl.textContent = `"${shuffledReasons[reasonPointer]}"`;
+            reasonCounterEl.textContent = `Reason ${reasonIndex + 1} of ${shuffledReasons.length}`;
+            reasonTextEl.style.opacity = '0';
+            setTimeout(() => {
+                reasonTextEl.textContent = `"${shuffledReasons[reasonIndex]}"`;
+                reasonTextEl.style.opacity = '1';
+            }, 140);
         }
 
         nextReasonBtn.addEventListener('click', () => {
-            reasonPointer += 1;
-            if (reasonPointer >= shuffledReasons.length) {
+            reasonIndex += 1;
+            if (reasonIndex >= shuffledReasons.length) {
                 shuffleReasons();
             }
-            reasonTextEl.style.opacity = '0';
-            setTimeout(() => {
-                showCurrentReason();
-                reasonTextEl.style.opacity = '1';
-            }, 160);
+            showCurrentReason();
+            const rect = nextReasonBtn.getBoundingClientRect();
+            spawnHeartBurst(rect.left + rect.width / 2, rect.top, 6);
         });
 
-        const meterStages = [
-            { percent: '25%', scale: 0.25, msg: "Warming up... that's barely scratching the surface!" },
-            { percent: '50%', scale: 0.50, msg: "Halfway? Not even close, Bella. Keep going!" },
-            { percent: '100%', scale: 1.0, msg: "100%! Wait... that's still nowhere near enough." },
-            { percent: '500%', scale: 1.0, msg: "Whoa, the needle is bending! Way past 100%." },
-            { percent: '2,500%', scale: 1.0, msg: "Careful—love levels are climbing off the charts!" },
-            { percent: '10,000%', scale: 1.0, msg: "Warning: Love levels critically high! System overheating!" },
-            { percent: '∞%', scale: 1.0, msg: "∞% — Error: Too much love to calculate! You broke the meter, Bella ♥", overflow: true }
-        ];
-
-        let meterStep = -1;
+        // Overflowing Love Meter
         const meterCard = document.getElementById('meter-card');
         const meterPercentEl = document.getElementById('meter-percent');
         const meterBarEl = document.getElementById('meter-bar');
@@ -1436,26 +1199,35 @@
         const measureBtn = document.getElementById('measure-btn');
         const resetMeterBtn = document.getElementById('reset-meter-btn');
 
-        measureBtn.addEventListener('click', () => {
-            if (meterStep < meterStages.length - 1) {
-                meterStep += 1;
-                const stage = meterStages[meterStep];
-                meterPercentEl.textContent = stage.percent;
-                meterBarEl.style.transform = `scaleX(${stage.scale})`;
-                meterStatusEl.textContent = stage.msg;
+        const meterStages = [
+            { label: '25%', scale: 0.25, text: 'Warming up the sensors... already way above average!' },
+            { label: '60%', scale: 0.6, text: 'Rising fast—definitely head-over-heels territory.' },
+            { label: '100%', scale: 1, text: 'Wait... we hit maximum capacity and it is still climbing!' },
+            { label: '500%', scale: 1, text: 'Warning: Heart readings are officially off the charts!' },
+            { label: '10,000%', scale: 1, text: 'System overload! Too much love for one screen to measure...' },
+            { label: '∞%', scale: 1, text: 'Error 404: Limit not found. I love you infinitely, Bella! ♥', overflow: true }
+        ];
+        let meterStep = -1;
 
-                const rect = measureBtn.getBoundingClientRect();
-                if (stage.overflow) {
-                    meterCard.classList.remove('animate-shake');
-                    void meterCard.offsetWidth;
-                    meterCard.classList.add('animate-shake');
-                    measureBtn.textContent = 'Maximum Love Reached ♥';
-                    measureBtn.disabled = true;
-                    measureBtn.classList.add('opacity-75', 'cursor-not-allowed');
-                    spawnHeartBurst(rect.left + rect.width / 2, rect.top, 14);
-                } else {
-                    spawnHeartBurst(rect.left + rect.width / 2, rect.top, 5);
-                }
+        measureBtn.addEventListener('click', () => {
+            if (meterStep >= meterStages.length - 1) return;
+            meterStep += 1;
+            const stage = meterStages[meterStep];
+            meterPercentEl.textContent = stage.label;
+            meterBarEl.style.transform = `scaleX(${stage.scale})`;
+            meterStatusEl.textContent = stage.text;
+
+            const rect = measureBtn.getBoundingClientRect();
+            if (stage.overflow) {
+                meterCard.classList.remove('animate-shake');
+                void meterCard.offsetWidth;
+                meterCard.classList.add('animate-shake');
+                measureBtn.textContent = 'Meter Officially Broken ♥';
+                measureBtn.disabled = true;
+                measureBtn.classList.add('opacity-75', 'cursor-not-allowed');
+                spawnHeartBurst(rect.left + rect.width / 2, rect.top - 20, 14);
+            } else {
+                spawnHeartBurst(rect.left + rect.width / 2, rect.top, 5);
             }
         });
 
@@ -1470,6 +1242,7 @@
             meterCard.classList.remove('animate-shake');
         });
 
+        // "Open When..." Modal Notes
         const openWhenNotes = {
             miss: {
                 title: "When You Miss Me",
@@ -1498,30 +1271,30 @@
             smile: {
                 title: "When You Need a Smile",
                 paragraphs: [
-                    "Here is your official reminder that somewhere right now, I'm probably thinking about you with a ridiculous grin on my face.",
-                    "Think about our funniest inside jokes, the times we couldn't stop laughing over something completely silly, and all the fun adventures we still have ahead of us.",
-                    "Also—just in case you forgot—you have the prettiest smile in the world, and I hope this little note just brought it out."
+                    "Quick reminder: out of billions of people on this planet, you are my absolute favorite human being.",
+                    "Right now, somewhere, I am probably smiling at a memory of you—or trying to come up with a terrible joke just to make you roll your eyes and laugh.",
+                    "Take this note as an official coupon for one extra-long hug and your favorite treat next time I see you."
                 ]
             },
             doubt: {
                 title: "When You Doubt Yourself",
                 paragraphs: [
-                    "In case your brain is being way too hard on you today, let me set the record straight: you are extraordinary, Bella.",
-                    "You are kind, funny, smart, beautiful inside and out, and you bring so much light into the lives of everyone lucky enough to know you.",
-                    "You don't have to be perfect to be deeply loved. Just being you—exactly as you are right now—is more than enough, and I am endlessly proud of you."
+                    "I wish you could see yourself the way I see you, even just for five minutes. You would never doubt yourself again.",
+                    "You are smart, kind, capable, and braver than you give yourself credit for. Even on the days you feel unsure, you are doing so much better than you think.",
+                    "I believe in you completely—today, tomorrow, and through every step ahead."
                 ]
             },
             happy: {
                 title: "When You're Happy",
                 paragraphs: [
-                    "Hearing that you're happy is literally my favorite thing in the universe! Hold onto this feeling and soak up every single second of it.",
-                    "You deserve every bit of joy, peace, and good news that comes your way. Whatever made you smile today, I hope it keeps going all week long.",
-                    "Tell me all about it when we talk—I want to celebrate with you!"
+                    "Seeing you happy is genuinely one of my favorite things in life! Whatever just made you smile today, soak up every second of it—you deserve all the good things.",
+                    "Tell me everything about it in our Messages section above so I can celebrate right alongside you!",
+                    "Hold onto this feeling, Bella. You light up the world when you're smiling."
                 ]
             }
         };
 
-        const modalBackdrop = document.getElementById('open-when-modal');
+        const openWhenModal = document.getElementById('open-when-modal');
         const modalTitleEl = document.getElementById('modal-title');
         const modalBodyEl = document.getElementById('modal-body');
         const modalCloseBtn = document.getElementById('modal-close-btn');
@@ -1531,28 +1304,474 @@
             const note = openWhenNotes[key];
             if (!note) return;
             modalTitleEl.textContent = note.title;
-            modalBodyEl.innerHTML = note.paragraphs.map((p) => `<p>${p}</p>`).join('');
-            modalBackdrop.classList.add('active');
-            document.body.style.overflow = 'hidden';
+            modalBodyEl.innerHTML = '';
+            note.paragraphs.forEach((text) => {
+                const p = document.createElement('p');
+                p.textContent = text;
+                modalBodyEl.appendChild(p);
+            });
+            openWhenModal.classList.add('active');
         }
 
         function closeNoteModal() {
-            modalBackdrop.classList.remove('active');
-            document.body.style.overflow = '';
+            openWhenModal.classList.remove('active');
         }
 
         document.querySelectorAll('.open-when-btn').forEach((btn) => {
             btn.addEventListener('click', () => openNoteModal(btn.dataset.openWhen));
         });
-
         modalCloseBtn.addEventListener('click', closeNoteModal);
         modalDoneBtn.addEventListener('click', closeNoteModal);
-        modalBackdrop.addEventListener('click', (e) => {
-            if (e.target === modalBackdrop) closeNoteModal();
+        openWhenModal.addEventListener('click', (e) => {
+            if (e.target === openWhenModal) closeNoteModal();
         });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modalBackdrop.classList.contains('active')) {
+            if (e.key === 'Escape' && openWhenModal.classList.contains('active')) {
                 closeNoteModal();
+            }
+        });
+
+        // Shared Hearts & Global Chat DOM References
+        const sendHeartBtn = document.getElementById('send-heart-btn');
+        const totalHeartCounterEl = document.getElementById('total-heart-counter');
+        const bellaHeartCounterEl = document.getElementById('bella-heart-counter');
+        const meHeartCounterEl = document.getElementById('me-heart-counter');
+        const lastHeartNoteEl = document.getElementById('last-heart-note');
+        const syncStatusEl = document.getElementById('sync-status');
+        const syncDotEl = document.getElementById('sync-dot');
+        const refreshSyncBtn = document.getElementById('refresh-sync-btn');
+        const chatSyncLabelEl = document.getElementById('chat-sync-label');
+        const chatHelperNoteEl = document.getElementById('chat-helper-note');
+        const userIdDisplayEl = document.getElementById('user-id-display');
+        const messagesFeedEl = document.getElementById('messages-feed');
+        const messageFormEl = document.getElementById('message-form');
+        const messageInputEl = document.getElementById('message-input');
+        const liveToastEl = document.getElementById('live-toast');
+        const liveToastTextEl = document.getElementById('live-toast-text');
+        let toastTimer = null;
+
+        function showLiveToast(message) {
+            liveToastTextEl.textContent = message;
+            liveToastEl.classList.remove('opacity-0', 'translate-y-3');
+            liveToastEl.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                liveToastEl.classList.add('opacity-0', 'translate-y-3');
+                liveToastEl.classList.remove('opacity-100', 'translate-y-0');
+            }, 3400);
+        }
+
+        function createEventId() {
+            if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+                return crypto.randomUUID();
+            }
+            return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        }
+
+        function setSyncIndicator(state, label) {
+            syncStatusEl.textContent = label;
+            chatSyncLabelEl.textContent = label;
+            syncDotEl.classList.remove('bg-emerald-400', 'bg-amber-300', 'bg-roseGlow');
+            if (state === 'ok') {
+                syncDotEl.classList.add('bg-emerald-400');
+            } else if (state === 'offline') {
+                syncDotEl.classList.add('bg-roseGlow');
+            } else {
+                syncDotEl.classList.add('bg-amber-300');
+            }
+        }
+
+        function setActiveRole(role) {
+            currentRole = role === 'Me' ? 'Me' : 'Bella';
+            document.querySelectorAll('.role-toggle-btn').forEach((btn) => {
+                const isActive = btn.dataset.role === currentRole;
+                btn.classList.toggle('bg-roseGlow', isActive);
+                btn.classList.toggle('text-softCream', isActive);
+                btn.classList.toggle('bg-white/5', !isActive);
+                btn.classList.toggle('text-softCream/75', !isActive);
+                btn.classList.toggle('hover:bg-white/10', !isActive);
+            });
+            messageInputEl.placeholder = `Write a sweet message as ${currentRole}...`;
+            renderMessages();
+        }
+
+        document.querySelectorAll('.role-toggle-btn').forEach((btn) => {
+            btn.addEventListener('click', () => setActiveRole(btn.dataset.role));
+        });
+
+        function renderHeartCounts() {
+            totalHeartCounterEl.textContent = heartState.total.toLocaleString();
+            bellaHeartCounterEl.textContent = heartState.bella.toLocaleString();
+            meHeartCounterEl.textContent = heartState.me.toLocaleString();
+            if (heartState.lastSender) {
+                lastHeartNoteEl.textContent = `Last heart sent by ${heartState.lastSender} ♥`;
+            } else {
+                lastHeartNoteEl.textContent = 'Tap "Send a Heart" to send one right now ♥';
+            }
+        }
+
+        function formatMessageTime(ts) {
+            if (!ts) return '';
+            try {
+                return new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function renderMessages() {
+            const sorted = [...messagesList].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            messagesFeedEl.innerHTML = '';
+
+            if (sorted.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'text-center py-12 text-softCream/50 text-sm';
+                empty.textContent = 'No messages yet — send the very first note below ♥';
+                messagesFeedEl.appendChild(empty);
+                return;
+            }
+
+            sorted.forEach((msg) => {
+                const isMine = msg.sender === currentRole;
+                const row = document.createElement('div');
+                row.className = `flex flex-col ${isMine ? 'items-end' : 'items-start'}`;
+
+                const meta = document.createElement('span');
+                meta.className = 'text-[11px] text-softCream/50 mb-1 px-1';
+                const timeStr = formatMessageTime(msg.createdAt);
+                meta.textContent = timeStr ? `${msg.sender} • ${timeStr}` : msg.sender;
+
+                const bubble = document.createElement('div');
+                bubble.className = isMine
+                    ? 'max-w-[82%] px-4 py-2.5 rounded-2xl rounded-br-sm bg-gradient-to-r from-roseGlow to-warmCoral text-softCream text-sm sm:text-base break-words'
+                    : 'max-w-[82%] px-4 py-2.5 rounded-2xl rounded-bl-sm bg-velvet border border-roseGlow/25 text-softCream/95 text-sm sm:text-base break-words';
+                bubble.textContent = msg.text;
+
+                row.appendChild(meta);
+                row.appendChild(bubble);
+                messagesFeedEl.appendChild(row);
+            });
+
+            messagesFeedEl.scrollTop = messagesFeedEl.scrollHeight;
+        }
+
+        sendHeartBtn.addEventListener('click', () => {
+            const rect = sendHeartBtn.getBoundingClientRect();
+            spawnHeartBurst(rect.left + rect.width / 2, rect.top, 8);
+            sendHeart();
+        });
+
+        messageFormEl.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = messageInputEl.value;
+            if (!text.trim()) return;
+            messageInputEl.value = '';
+            sendMessage(text);
+        });
+
+        document.querySelectorAll('.quick-msg-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const text = btn.dataset.quickMsg || '';
+                if (text) sendMessage(text);
+            });
+        });
+
+        // Handle an incoming event from the global live relay (deduplicated by event ID)
+        function handleGlobalRelayPayload(payload, isLiveArrival = false) {
+            if (!payload || !payload.id || seenEventIds.has(payload.id)) return;
+            seenEventIds.add(payload.id);
+
+            const isFreshRemote = isLiveArrival && (Date.now() - (payload.createdAt || 0) < 20000);
+
+            if (payload.type === 'heart') {
+                const sender = payload.sender === 'Me' ? 'Me' : 'Bella';
+                heartState.total += 1;
+                if (sender === 'Bella') {
+                    heartState.bella += 1;
+                } else {
+                    heartState.me += 1;
+                }
+                heartState.lastSender = sender;
+                renderHeartCounts();
+
+                if (isFreshRemote) {
+                    showLiveToast(`${sender} just sent a heart! ♥`);
+                    spawnHeartBurst(window.innerWidth / 2, 140, 8);
+                }
+            } else if (payload.type === 'chat' && typeof payload.text === 'string' && payload.text.trim()) {
+                const sender = payload.sender === 'Me' ? 'Me' : 'Bella';
+                messagesList.push({
+                    id: payload.id,
+                    sender,
+                    text: payload.text.trim(),
+                    createdAt: payload.createdAt || Date.now()
+                });
+                renderMessages();
+
+                if (isFreshRemote) {
+                    const preview = payload.text.trim().slice(0, 42);
+                    showLiveToast(`${sender}: ${preview}${payload.text.trim().length > 42 ? '…' : ''}`);
+                }
+            }
+        }
+
+        // Parse a single ntfy.sh envelope object safely
+        function processNtfyEnvelope(envelope, isLiveArrival = false) {
+            if (!envelope || envelope.event !== 'message' || !envelope.message) return;
+            try {
+                const payload = JSON.parse(envelope.message);
+                handleGlobalRelayPayload(payload, isLiveArrival);
+            } catch (e) {
+                // Ignore non-JSON system or unrelated messages
+            }
+        }
+
+        // Poll cached global hearts & messages via HTTPS (works even after mobile browser sleep)
+        async function pollGlobalRelay() {
+            try {
+                const res = await fetch(`${NTFY_BASE_URL}/json?poll=1&since=all`, { cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const text = await res.text();
+                const lines = text.split('\n').filter((line) => line.trim().length > 0);
+                for (let i = 0; i < lines.length; i++) {
+                    try {
+                        processNtfyEnvelope(JSON.parse(lines[i]), false);
+                    } catch (e) {
+                        // Skip malformed line
+                    }
+                }
+                setSyncIndicator('ok', 'Global live sync on ♥');
+            } catch (err) {
+                console.error('Global relay poll error:', err);
+                setSyncIndicator('offline', 'Reconnecting...');
+            }
+        }
+
+        // Open real-time Server-Sent Events stream so Bella's hearts & chats appear instantly
+        function connectGlobalRelayStream() {
+            if (liveEventSource) {
+                try { liveEventSource.close(); } catch (e) {}
+            }
+            try {
+                liveEventSource = new EventSource(`${NTFY_BASE_URL}/sse?since=all`);
+                liveEventSource.onopen = () => {
+                    setSyncIndicator('ok', 'Global live sync on ♥');
+                    chatHelperNoteEl.textContent = 'Connected globally — you and Bella see each other’s hearts & chats live ♥';
+                };
+                liveEventSource.onmessage = (event) => {
+                    try {
+                        const envelope = JSON.parse(event.data);
+                        processNtfyEnvelope(envelope, true);
+                    } catch (e) {
+                        // Ignore keepalive or invalid JSON
+                    }
+                };
+                liveEventSource.onerror = () => {
+                    setSyncIndicator('syncing', 'Reconnecting global sync...');
+                };
+            } catch (err) {
+                console.error('EventSource init error:', err);
+                setSyncIndicator('offline', 'Tap Refresh to sync');
+            }
+        }
+
+        // Publish a heart or message to the global live relay (plain POST avoids CORS preflight issues)
+        async function publishToGlobalRelay(payload) {
+            try {
+                const res = await fetch(NTFY_BASE_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                setSyncIndicator('ok', 'Global live sync on ♥');
+            } catch (err) {
+                console.error('Global relay publish error:', err);
+                setSyncIndicator('offline', 'Send retry needed');
+            }
+        }
+
+        // Connect to real-time cloud backend (Firestore in Preview/configured mode, or zero-config Global Relay on GitHub Pages)
+        async function initRealtimeBackend() {
+            let firebaseConfig = null;
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    firebaseConfig = JSON.parse(__firebase_config);
+                } catch (e) {
+                    firebaseConfig = null;
+                }
+            } else if (GITHUB_FIREBASE_CONFIG) {
+                firebaseConfig = GITHUB_FIREBASE_CONFIG;
+            }
+
+            if (!firebaseConfig) {
+                syncMode = 'relay';
+                setSyncIndicator('syncing', 'Connecting global sync...');
+                await pollGlobalRelay();
+                connectGlobalRelayStream();
+                return;
+            }
+
+            syncMode = 'firestore';
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // RULE 3: Authenticate FIRST before any database reads/writes
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                if (!currentUser) return;
+
+                userIdDisplayEl.textContent = `ID: ${currentUser.uid}`;
+                setSyncIndicator('ok', 'Global live sync on ♥');
+
+                // RULE 1: Strict public data paths
+                const heartsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
+                onSnapshot(
+                    heartsDocRef,
+                    (snap) => {
+                        if (snap.exists()) {
+                            const data = snap.data();
+                            const prevTotal = heartState.total;
+                            heartState.total = Number(data.total || 0);
+                            heartState.bella = Number(data.bella || 0);
+                            heartState.me = Number(data.me || 0);
+                            heartState.lastSender = data.lastSender || '';
+                            renderHeartCounts();
+                            if (prevTotal > 0 && heartState.total > prevTotal && data.lastUid !== currentUser.uid) {
+                                showLiveToast(`${heartState.lastSender || 'Someone'} just sent a heart! ♥`);
+                            }
+                        }
+                    },
+                    (err) => {
+                        console.error('Hearts listener error:', err);
+                        setSyncIndicator('offline', 'Sync paused');
+                    }
+                );
+
+                // RULE 2: Simple collection listener (no orderBy/where); sort in JS memory
+                const messagesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bella_messages');
+                onSnapshot(
+                    messagesColRef,
+                    (snapshot) => {
+                        messagesList = snapshot.docs.map((d) => ({
+                            id: d.id,
+                            ...d.data()
+                        }));
+                        renderMessages();
+                    },
+                    (err) => {
+                        console.error('Messages listener error:', err);
+                        setSyncIndicator('offline', 'Chat sync paused');
+                    }
+                );
+            } catch (err) {
+                console.error('Realtime init error, falling back to global relay:', err);
+                syncMode = 'relay';
+                await pollGlobalRelay();
+                connectGlobalRelayStream();
+            }
+        }
+
+        async function sendHeart() {
+            const sender = currentRole;
+            const eventId = createEventId();
+            const createdAt = Date.now();
+
+            // Mark event as seen before updating locally so echo from server never double-counts
+            seenEventIds.add(eventId);
+
+            // Optimistic in-memory update
+            heartState.total += 1;
+            if (sender === 'Bella') {
+                heartState.bella += 1;
+            } else {
+                heartState.me += 1;
+            }
+            heartState.lastSender = sender;
+            renderHeartCounts();
+
+            if (syncMode === 'firestore' && currentUser && db) {
+                try {
+                    const heartsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
+                    const updatePayload = {
+                        total: increment(1),
+                        lastSender: sender,
+                        lastUid: currentUser.uid,
+                        updatedAt: createdAt
+                    };
+                    if (sender === 'Bella') {
+                        updatePayload.bella = increment(1);
+                    } else {
+                        updatePayload.me = increment(1);
+                    }
+                    await setDoc(heartsDocRef, updatePayload, { merge: true });
+                } catch (err) {
+                    console.error('Failed to sync heart:', err);
+                }
+                return;
+            }
+
+            // Global live relay for GitHub Pages
+            await publishToGlobalRelay({
+                type: 'heart',
+                id: eventId,
+                sender,
+                createdAt
+            });
+        }
+
+        async function sendMessage(text) {
+            const cleaned = text.trim();
+            if (!cleaned) return;
+
+            const eventId = createEventId();
+            const createdAt = Date.now();
+            const newMessage = {
+                id: eventId,
+                sender: currentRole,
+                text: cleaned,
+                createdAt,
+                uid: currentUser ? currentUser.uid : 'global'
+            };
+
+            if (syncMode === 'firestore' && currentUser && db) {
+                try {
+                    const messagesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bella_messages');
+                    await addDoc(messagesColRef, newMessage);
+                } catch (err) {
+                    console.error('Failed to send message:', err);
+                }
+                return;
+            }
+
+            // Global live relay for GitHub Pages (render immediately & broadcast globally)
+            seenEventIds.add(eventId);
+            messagesList.push(newMessage);
+            renderMessages();
+
+            await publishToGlobalRelay({
+                type: 'chat',
+                id: eventId,
+                sender: currentRole,
+                text: cleaned,
+                createdAt
+            });
+        }
+
+        refreshSyncBtn.addEventListener('click', () => {
+            if (syncMode === 'relay') {
+                setSyncIndicator('syncing', 'Refreshing...');
+                pollGlobalRelay();
+                if (!liveEventSource || liveEventSource.readyState === EventSource.CLOSED) {
+                    connectGlobalRelayStream();
+                }
             }
         });
 
@@ -1607,7 +1826,7 @@
             initBackgroundParticles();
             shuffleReasons();
             showCurrentReason();
-            setActiveRole('Bella');
+            setActiveRole(currentRole);
             renderHeartCounts();
             renderMessages();
             initRealtimeBackend();
