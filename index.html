@@ -212,6 +212,7 @@
                 <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-softCream/80">
                     <a href="#home" class="hover:text-roseGlow transition-colors">Home</a>
                     <a href="#letter" class="hover:text-roseGlow transition-colors">Love Letter</a>
+                    <a href="#messages" class="hover:text-roseGlow transition-colors">Messages</a>
                     <a href="#reasons" class="hover:text-roseGlow transition-colors">Reasons</a>
                     <a href="#meter" class="hover:text-roseGlow transition-colors">Love Meter</a>
                     <a href="#open-when" class="hover:text-roseGlow transition-colors">Open When</a>
@@ -237,6 +238,7 @@
         <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-midnight px-4 pt-2 pb-5 space-y-1">
             <a href="#home" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Home</a>
             <a href="#letter" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Love Letter</a>
+            <a href="#messages" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Messages</a>
             <a href="#reasons" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Reasons</a>
             <a href="#meter" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Love Meter</a>
             <a href="#open-when" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Open When</a>
@@ -285,33 +287,33 @@
                         <svg class="w-5 h-5 text-roseGlow fill-current" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                         </svg>
-                        <span>Send a Heart</span>
-                    </button>
-                </div>
-
-                <div class="max-w-md mx-auto velvet-card rounded-2xl p-5 text-left">
-                    <div class="flex items-center justify-between mb-3">
+                <div class="max-w-lg mx-auto velvet-card rounded-2xl p-5 text-left">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <div class="flex items-center gap-2">
-                            <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                            <span id="sync-status" class="text-xs font-medium text-softCream/75">Live shared counter</span>
+                            <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>
+                            <span id="sync-status" class="text-xs font-medium text-softCream/75">Connecting...</span>
                         </div>
-                        <button id="refresh-hearts-btn" type="button" aria-label="Refresh shared heart count" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-white/5 hover:bg-roseGlow/15 text-softCream/80 hover:text-roseGlow border border-white/10 transition-colors">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                            </svg>
-                            <span>Refresh</span>
-                        </button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="rounded-xl bg-midnight/80 border border-roseGlow/20 p-3.5 text-center">
-                            <p class="text-xs uppercase tracking-wider text-warmCoral/85 mb-1">Total Hearts Sent</p>
-                            <p id="total-heart-counter" class="font-serif text-3xl font-bold text-softCream">0</p>
-                        </div>
-                        <div class="rounded-xl bg-midnight/80 border border-white/10 p-3.5 text-center">
-                            <p class="text-xs uppercase tracking-wider text-softCream/60 mb-1">Sent This Visit</p>
-                            <p id="visit-heart-counter" class="font-serif text-3xl font-bold text-roseGlow">0</p>
+                        <div class="flex items-center gap-1.5 text-xs">
+                            <span class="text-softCream/60">I am:</span>
+                            <button type="button" data-role="Bella" class="role-toggle-btn px-2.5 py-1 rounded-lg font-semibold bg-roseGlow text-softCream transition-colors">Bella</button>
+                            <button type="button" data-role="Me" class="role-toggle-btn px-2.5 py-1 rounded-lg font-semibold bg-white/5 text-softCream/75 hover:bg-white/10 transition-colors">Me</button>
                         </div>
                     </div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div class="rounded-xl bg-midnight/80 border border-roseGlow/20 p-3 text-center">
+                            <p class="text-[11px] uppercase tracking-wider text-warmCoral/85 mb-1">Total</p>
+                            <p id="total-heart-counter" class="font-serif text-2xl sm:text-3xl font-bold text-softCream">0</p>
+                        </div>
+                        <div class="rounded-xl bg-midnight/80 border border-roseGlow/25 p-3 text-center">
+                            <p class="text-[11px] uppercase tracking-wider text-roseGlow mb-1">From Bella</p>
+                            <p id="bella-heart-counter" class="font-serif text-2xl sm:text-3xl font-bold text-roseGlow">0</p>
+                        </div>
+                        <div class="rounded-xl bg-midnight/80 border border-white/10 p-3 text-center">
+                            <p class="text-[11px] uppercase tracking-wider text-softCream/65 mb-1">From Me</p>
+                            <p id="me-heart-counter" class="font-serif text-2xl sm:text-3xl font-bold text-warmCoral">0</p>
+                        </div>
+                    </div>
+                    <p id="last-heart-note" class="text-xs text-softCream/55 mt-3 text-center">Tap "Send a Heart" to send one right now ♥</p>
                 </div>
             </div>
         </section>
@@ -386,6 +388,77 @@
                                 </button>
                             </div>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Private Two-Way Messaging Section for Bella & Me -->
+        <section id="messages" class="py-20 sm:py-28 px-4 sm:px-6">
+            <div class="max-w-3xl mx-auto reveal">
+                <div class="text-center mb-10">
+                    <span class="text-xs uppercase tracking-[0.25em] text-warmCoral font-semibold">Just The Two Of Us</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2 text-softCream">Our Messages</h2>
+                    <p class="text-softCream/65 mt-3 text-sm sm:text-base">
+                        Leave sweet notes, say good morning, or text each other right here anytime.
+                    </p>
+                </div>
+
+                <div class="velvet-card rounded-3xl overflow-hidden border border-roseGlow/30">
+                    <!-- Chat Top Bar -->
+                    <div class="px-5 py-4 border-b border-white/10 bg-midnight/70 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-full bg-gradient-to-br from-roseGlow to-warmCoral flex items-center justify-center text-sm font-serif font-bold text-softCream">B♥</span>
+                            <div>
+                                <p class="text-sm font-semibold text-softCream">Bella &amp; Me</p>
+                                <p id="chat-sync-label" class="text-xs text-softCream/60">Connecting live chat...</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-xs">
+                            <span class="text-softCream/60">Sending as:</span>
+                            <button type="button" data-role="Bella" class="role-toggle-btn px-3 py-1.5 rounded-xl font-semibold bg-roseGlow text-softCream transition-colors">Bella</button>
+                            <button type="button" data-role="Me" class="role-toggle-btn px-3 py-1.5 rounded-xl font-semibold bg-white/5 text-softCream/75 hover:bg-white/10 transition-colors">Me</button>
+                        </div>
+                    </div>
+
+                    <!-- Message Feed -->
+                    <div id="messages-feed" class="h-80 sm:h-96 overflow-y-auto p-5 space-y-3 bg-midnight/40">
+                        <div class="text-center py-12 text-softCream/50 text-sm">
+                            No messages yet — send the very first note below ♥
+                        </div>
+                    </div>
+
+                    <!-- Quick Sweet Replies -->
+                    <div class="px-5 pt-3 pb-2 border-t border-white/10 bg-velvet/70 flex flex-wrap gap-2">
+                        <button type="button" data-quick-msg="I love you so much ♥" class="quick-msg-btn px-3 py-1.5 rounded-full text-xs bg-roseGlow/15 hover:bg-roseGlow/25 text-warmCoral border border-roseGlow/30 transition-colors">I love you so much ♥</button>
+                        <button type="button" data-quick-msg="Thinking about you right now" class="quick-msg-btn px-3 py-1.5 rounded-full text-xs bg-white/5 hover:bg-roseGlow/15 text-softCream/80 border border-white/10 transition-colors">Thinking about you</button>
+                        <button type="button" data-quick-msg="I miss you!" class="quick-msg-btn px-3 py-1.5 rounded-full text-xs bg-white/5 hover:bg-roseGlow/15 text-softCream/80 border border-white/10 transition-colors">I miss you!</button>
+                        <button type="button" data-quick-msg="Hope you're smiling today ♥" class="quick-msg-btn px-3 py-1.5 rounded-full text-xs bg-white/5 hover:bg-roseGlow/15 text-softCream/80 border border-white/10 transition-colors">Hope you're smiling ♥</button>
+                    </div>
+
+                    <!-- Message Input Form -->
+                    <form id="message-form" class="p-4 sm:p-5 bg-velvet/90 flex items-center gap-3">
+                        <input
+                            id="message-input"
+                            type="text"
+                            maxlength="400"
+                            placeholder="Write a sweet message..."
+                            autocomplete="off"
+                            class="flex-1 px-4 py-3 rounded-2xl bg-midnight/90 border border-white/15 focus:border-roseGlow focus:outline-none text-sm sm:text-base text-softCream placeholder-softCream/40"
+                        />
+                        <button
+                            id="send-message-btn"
+                            type="submit"
+                            class="shrink-0 px-5 sm:px-6 py-3 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold text-sm sm:text-base hover:opacity-95 transition-opacity"
+                        >
+                            Send
+                        </button>
+                    </form>
+
+                    <!-- Connection / User ID Info -->
+                    <div class="px-5 py-2.5 bg-midnight/80 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-softCream/45">
+                        <span id="chat-helper-note">Messages sync in real time between both of you.</span>
+                        <span id="user-id-display" class="font-mono"></span>
                     </div>
                 </div>
             </div>
@@ -751,24 +824,24 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
             </button>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, addDoc, collection, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-            <span class="text-xs uppercase tracking-[0.2em] text-warmCoral font-semibold">For Bella</span>
-            <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-softCream mt-2 mb-5 pr-8"></h3>
-            <div id="modal-body" class="space-y-4 text-softCream/88 text-base leading-relaxed font-light"></div>
+        // Optional: If hosting on GitHub Pages, paste your own free Firebase web app config object below
+        // (e.g., { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." })
+        const GITHUB_FIREBASE_CONFIG = null;
 
-            <div class="mt-8 pt-5 border-t border-white/10 flex items-center justify-between">
-                <span class="font-serif italic text-roseGlow">Always here for you ♥</span>
-                <button id="modal-done-btn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream text-sm font-semibold">
-                    Close Note
-                </button>
-            </div>
-        </div>
-    </div>
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'for-bella-github';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let currentRole = 'Bella'; // Toggle between 'Bella' and 'Me'
 
-    <script>
-        const HEART_API_BASE = 'https://api.counterapi.dev/v1/fluffytigerclaw-bella-hearts-8421/hearts';
-        const STORAGE_TOTAL_KEY = 'bella_shared_hearts_total';
-        const STORAGE_VISIT_KEY = 'bella_visit_hearts';
+        // In-memory state (automatically kept in sync with cloud storage when connected)
+        let heartState = { total: 0, bella: 0, me: 0, lastSender: '' };
+        let messagesList = [];
 
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d', { alpha: true });
@@ -926,7 +999,6 @@
                 stopAnimation();
             } else {
                 startAnimation();
-                fetchSharedHearts();
             }
         });
 
@@ -975,90 +1047,261 @@
         });
 
         const sendHeartBtn = document.getElementById('send-heart-btn');
-        const refreshHeartsBtn = document.getElementById('refresh-hearts-btn');
         const totalHeartCounterEl = document.getElementById('total-heart-counter');
-        const visitHeartCounterEl = document.getElementById('visit-heart-counter');
+        const bellaHeartCounterEl = document.getElementById('bella-heart-counter');
+        const meHeartCounterEl = document.getElementById('me-heart-counter');
+        const lastHeartNoteEl = document.getElementById('last-heart-note');
         const syncStatusEl = document.getElementById('sync-status');
         const syncDotEl = document.getElementById('sync-dot');
 
-        let totalHearts = Number(localStorage.getItem(STORAGE_TOTAL_KEY) || 0);
-        let visitHearts = Number(sessionStorage.getItem(STORAGE_VISIT_KEY) || 0);
+        const messagesFeedEl = document.getElementById('messages-feed');
+        const messageForm = document.getElementById('message-form');
+        const messageInput = document.getElementById('message-input');
+        const chatSyncLabelEl = document.getElementById('chat-sync-label');
+        const chatHelperNoteEl = document.getElementById('chat-helper-note');
+        const userIdDisplayEl = document.getElementById('user-id-display');
 
-        function renderHeartCounts() {
-            totalHeartCounterEl.textContent = totalHearts.toLocaleString();
-            visitHeartCounterEl.textContent = visitHearts.toLocaleString();
+        // Keep all "I am: Bella / Me" buttons in sync across the page
+        function setActiveRole(role) {
+            currentRole = role;
+            document.querySelectorAll('.role-toggle-btn').forEach((btn) => {
+                const isSelected = btn.dataset.role === role;
+                btn.classList.toggle('bg-roseGlow', isSelected);
+                btn.classList.toggle('text-softCream', isSelected);
+                btn.classList.toggle('bg-white/5', !isSelected);
+                btn.classList.toggle('text-softCream/75', !isSelected);
+            });
+            messageInput.placeholder = role === 'Bella'
+                ? 'Write a sweet message as Bella...'
+                : 'Write a sweet message to Bella...';
         }
+
+        document.querySelectorAll('.role-toggle-btn').forEach((btn) => {
+            btn.addEventListener('click', () => setActiveRole(btn.dataset.role));
+        });
 
         function setSyncIndicator(state, text) {
             syncStatusEl.textContent = text;
+            chatSyncLabelEl.textContent = text;
             syncDotEl.className = 'w-2.5 h-2.5 rounded-full ' + (
                 state === 'ok' ? 'bg-emerald-400' :
                 state === 'syncing' ? 'bg-amber-300' : 'bg-roseGlow'
             );
         }
 
-        async function fetchSharedHearts(showManualFeedback = false) {
-            if (showManualFeedback) {
-                setSyncIndicator('syncing', 'Checking for new hearts...');
-            }
-            try {
-                const res = await fetch(HEART_API_BASE, { cache: 'no-store' });
-                if (res.status === 404) {
-                    setSyncIndicator('ok', 'Live & synced');
-                    return;
-                }
-                if (!res.ok) throw new Error('Sync error');
-                const data = await res.json();
-                const remoteCount = Number(data && typeof data.count === 'number' ? data.count : 0);
-                if (remoteCount >= totalHearts || showManualFeedback) {
-                    totalHearts = Math.max(remoteCount, 0);
-                    localStorage.setItem(STORAGE_TOTAL_KEY, String(totalHearts));
-                    renderHeartCounts();
-                }
-                setSyncIndicator('ok', 'Live & synced');
-            } catch (err) {
-                setSyncIndicator('offline', 'Saved locally');
+        function renderHeartCounts() {
+            totalHeartCounterEl.textContent = heartState.total.toLocaleString();
+            bellaHeartCounterEl.textContent = heartState.bella.toLocaleString();
+            meHeartCounterEl.textContent = heartState.me.toLocaleString();
+            if (heartState.lastSender) {
+                lastHeartNoteEl.textContent = `Last heart sent by ${heartState.lastSender} ♥`;
             }
         }
 
-        async function incrementSharedHearts() {
-            totalHearts += 1;
-            visitHearts += 1;
-            localStorage.setItem(STORAGE_TOTAL_KEY, String(totalHearts));
-            sessionStorage.setItem(STORAGE_VISIT_KEY, String(visitHearts));
-            renderHeartCounts();
-            setSyncIndicator('syncing', 'Sending heart...');
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatTime(timestamp) {
+            if (!timestamp) return '';
+            const d = new Date(timestamp);
+            return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        }
+
+        function renderMessages() {
+            if (!messagesList.length) {
+                messagesFeedEl.innerHTML = `
+                    <div class="text-center py-12 text-softCream/50 text-sm">
+                        No messages yet — send the very first note below ♥
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort messages chronologically in JavaScript memory
+            const sorted = messagesList.slice().sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+
+            messagesFeedEl.innerHTML = sorted.map((msg) => {
+                const isFromMe = msg.sender === 'Me';
+                const alignClass = isFromMe ? 'items-end' : 'items-start';
+                const bubbleClass = isFromMe
+                    ? 'bg-gradient-to-r from-roseGlow to-warmCoral text-softCream rounded-2xl rounded-br-sm'
+                    : 'bg-velvet border border-roseGlow/30 text-softCream rounded-2xl rounded-bl-sm';
+                const senderLabel = msg.sender === 'Bella' ? 'Bella ♥' : 'Me';
+
+                return `
+                    <div class="flex flex-col ${alignClass}">
+                        <div class="flex items-center gap-2 mb-1 px-1">
+                            <span class="text-[11px] font-semibold ${isFromMe ? 'text-warmCoral' : 'text-roseGlow'}">${escapeHtml(senderLabel)}</span>
+                            <span class="text-[10px] text-softCream/45">${escapeHtml(formatTime(msg.createdAt))}</span>
+                        </div>
+                        <div class="max-w-[82%] px-4 py-2.5 text-sm sm:text-base leading-relaxed break-words ${bubbleClass}">
+                            ${escapeHtml(msg.text)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            messagesFeedEl.scrollTop = messagesFeedEl.scrollHeight;
+        }
+
+        // Connect to real-time cloud backend (with strict auth-first and path rules)
+        async function initRealtimeBackend() {
+            let firebaseConfig = null;
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    firebaseConfig = JSON.parse(__firebase_config);
+                } catch (e) {
+                    firebaseConfig = null;
+                }
+            } else if (GITHUB_FIREBASE_CONFIG) {
+                firebaseConfig = GITHUB_FIREBASE_CONFIG;
+            }
+
+            if (!firebaseConfig) {
+                setSyncIndicator('offline', 'Local preview mode');
+                chatHelperNoteEl.textContent = 'Add your free cloud config in index.html to sync live on GitHub Pages.';
+                return;
+            }
 
             try {
-                const res = await fetch(HEART_API_BASE + '/up', { cache: 'no-store' });
-                if (!res.ok) throw new Error('Increment failed');
-                const data = await res.json();
-                if (data && typeof data.count === 'number') {
-                    totalHearts = Math.max(totalHearts, data.count);
-                    localStorage.setItem(STORAGE_TOTAL_KEY, String(totalHearts));
-                    renderHeartCounts();
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // RULE 3: Authenticate FIRST before any database reads/writes
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
                 }
-                setSyncIndicator('ok', 'Heart synced ♥');
+                currentUser = auth.currentUser;
+                if (!currentUser) return;
+
+                userIdDisplayEl.textContent = `ID: ${currentUser.uid}`;
+                setSyncIndicator('ok', 'Live & synced ♥');
+
+                // RULE 1: Strict public data paths
+                const heartsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
+                onSnapshot(
+                    heartsDocRef,
+                    (snap) => {
+                        if (snap.exists()) {
+                            const data = snap.data();
+                            heartState.total = Number(data.total || 0);
+                            heartState.bella = Number(data.bella || 0);
+                            heartState.me = Number(data.me || 0);
+                            heartState.lastSender = data.lastSender || '';
+                            renderHeartCounts();
+                        }
+                    },
+                    (err) => {
+                        console.error('Hearts listener error:', err);
+                        setSyncIndicator('offline', 'Sync paused');
+                    }
+                );
+
+                // RULE 2: Simple collection listener (no orderBy/where); sort in JS memory
+                const messagesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bella_messages');
+                onSnapshot(
+                    messagesColRef,
+                    (snapshot) => {
+                        messagesList = snapshot.docs.map((d) => ({
+                            id: d.id,
+                            ...d.data()
+                        }));
+                        renderMessages();
+                    },
+                    (err) => {
+                        console.error('Messages listener error:', err);
+                        setSyncIndicator('offline', 'Chat sync paused');
+                    }
+                );
             } catch (err) {
-                setSyncIndicator('offline', 'Saved locally');
+                console.error('Realtime init error:', err);
+                setSyncIndicator('offline', 'Local preview mode');
+            }
+        }
+
+        async function sendHeart() {
+            const sender = currentRole;
+            // Optimistic in-memory update
+            heartState.total += 1;
+            if (sender === 'Bella') {
+                heartState.bella += 1;
+            } else {
+                heartState.me += 1;
+            }
+            heartState.lastSender = sender;
+            renderHeartCounts();
+
+            if (!currentUser || !db) return;
+
+            try {
+                const heartsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
+                const updatePayload = {
+                    total: increment(1),
+                    lastSender: sender,
+                    updatedAt: Date.now()
+                };
+                if (sender === 'Bella') {
+                    updatePayload.bella = increment(1);
+                } else {
+                    updatePayload.me = increment(1);
+                }
+                await setDoc(heartsDocRef, updatePayload, { merge: true });
+            } catch (err) {
+                console.error('Failed to sync heart:', err);
+            }
+        }
+
+        async function sendMessage(text) {
+            const cleaned = text.trim();
+            if (!cleaned) return;
+
+            const newMessage = {
+                sender: currentRole,
+                text: cleaned,
+                createdAt: Date.now(),
+                uid: currentUser ? currentUser.uid : 'local'
+            };
+
+            // If running in local preview mode without cloud config, display immediately in memory
+            if (!currentUser || !db) {
+                messagesList.push(newMessage);
+                renderMessages();
+                return;
+            }
+
+            try {
+                const messagesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bella_messages');
+                await addDoc(messagesColRef, newMessage);
+            } catch (err) {
+                console.error('Failed to send message:', err);
             }
         }
 
         sendHeartBtn.addEventListener('click', () => {
             const rect = sendHeartBtn.getBoundingClientRect();
             spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 8);
-            incrementSharedHearts();
+            sendHeart();
         });
 
-        refreshHeartsBtn.addEventListener('click', () => {
-            fetchSharedHearts(true);
+        messageForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = messageInput.value;
+            if (!text.trim()) return;
+            messageInput.value = '';
+            sendMessage(text);
         });
 
-        setInterval(() => {
-            if (!document.hidden) {
-                fetchSharedHearts(false);
-            }
-        }, 15000);
+        document.querySelectorAll('.quick-msg-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                sendMessage(btn.dataset.quickMsg || '');
+            });
+        });
 
         const envelopeBtn = document.getElementById('envelope-btn');
         const envelopeHint = document.getElementById('envelope-hint');
@@ -1347,8 +1590,10 @@
             initBackgroundParticles();
             shuffleReasons();
             showCurrentReason();
+            setActiveRole('Bella');
             renderHeartCounts();
-            fetchSharedHearts(false);
+            renderMessages();
+            initRealtimeBackend();
             startAnimation();
         };
     </script>
