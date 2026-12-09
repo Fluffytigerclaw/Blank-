@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Bella — Always & Forever</title>
+
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        midnight: '#0d0b14',
+                        velvet: '#161224',
+                        roseGlow: '#ff4d7d',
+                        warmCoral: '#ff8a65',
+                        softCream: '#fff5f7',
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base Theme & Scrollbar */
+        :root {
+            --bg-dark: #0d0b14;
+            --rose: #ff4d7d;
+            --coral: #ff8a65;
+            --cream: #fff5f7;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--cream);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d0b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ff4d7d, #ff8a65);
+            border-radius: 999px;
+        }
+
+        /* Background Canvas */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-card {
+            background: rgba(25, 20, 40, 0.58);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 245, 247, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-nav {
+            background: rgba(13, 11, 20, 0.72);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 245, 247, 0.08);
+        }
+
+        /* Glowing Heart Pulse */
+        @keyframes heartPulse {
+            0%, 100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 18px rgba(255, 77, 125, 0.65));
+            }
+            50% {
+                transform: scale(1.08);
+                filter: drop-shadow(0 0 32px rgba(255, 138, 101, 0.85));
+            }
+        }
+        .animate-heart-pulse {
+            animation: heartPulse 2.8s ease-in-out infinite;
+        }
+
+        /* Scroll Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 3D Flip Cards */
+        .flip-card {
+            perspective: 1100px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front,
+        .flip-card-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.25rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Interactive Envelope Animation */
+        .envelope-wrapper {
+            perspective: 1200px;
+        }
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .envelope-open .envelope-flap {
+            transform: rotateX(180deg);
+        }
+        .letter-panel {
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transform: translateY(-16px);
+            transition: max-height 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.7s ease,
+                        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .letter-panel.open {
+            max-height: 1600px;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Love Meter Shake & Overflow */
+        @keyframes meterShake {
+            0%, 100% { transform: translateX(0); }
+            15% { transform: translateX(-7px) rotate(-1deg); }
+            30% { transform: translateX(7px) rotate(1deg); }
+            45% { transform: translateX(-6px) rotate(-0.8deg); }
+            60% { transform: translateX(6px) rotate(0.8deg); }
+            75% { transform: translateX(-3px); }
+        }
+        .animate-shake {
+            animation: meterShake 0.55s ease-in-out;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .gradient-text {
+            background: linear-gradient(120deg, #fff5f7 10%, #ff4d7d 50%, #ff8a65 90%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientFlow 6s ease infinite;
+        }
+
+        /* Modal Transition */
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .modal-backdrop.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            transform: scale(0.92) translateY(16px);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .modal-backdrop.active .modal-content {
+            transform: scale(1) translateY(0);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-roseGlow/30 selection:text-softCream">
+
+    <!-- Background Interactive Canvas (Stars, Floating Hearts, Click Sparkles & Confetti) -->
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <!-- 1. Sticky Glassmorphism Navigation Bar -->
+    <header class="fixed top-0 left-0 right-0 z-40 glass-nav">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand -->
+                <a href="#home" class="flex items-center gap-2.5 group">
+                    <span class="w-8 h-8 rounded-full bg-gradient-to-br from-roseGlow to-warmCoral flex items-center justify-center shadow-lg shadow-roseGlow/30 group-hover:scale-110 transition-transform">
+                        <svg class="w-4 h-4 text-softCream fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </span>
+                    <span class="font-serif text-lg sm:text-xl font-semibold tracking-wide text-softCream">For Bella</span>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-softCream/80">
+                    <a href="#home" class="hover:text-roseGlow transition-colors">Home</a>
+                    <a href="#letter" class="hover:text-roseGlow transition-colors">Love Letter</a>
+                    <a href="#reasons" class="hover:text-roseGlow transition-colors">Reasons</a>
+                    <a href="#meter" class="hover:text-roseGlow transition-colors">Love Meter</a>
+                    <a href="#open-when" class="hover:text-roseGlow transition-colors">Open When</a>
+                    <a href="#promises" class="hover:text-roseGlow transition-colors">Promises</a>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-xl text-softCream/85 hover:text-roseGlow hover:bg-white/5 transition-colors">
+                    <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-midnight/95 backdrop-blur-xl px-4 pt-2 pb-5 space-y-1">
+            <a href="#home" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Home</a>
+            <a href="#letter" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Love Letter</a>
+            <a href="#reasons" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Reasons</a>
+            <a href="#meter" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Love Meter</a>
+            <a href="#open-when" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Open When</a>
+            <a href="#promises" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Promises</a>
+        </div>
+    </header>
+
+    <!-- Main Content Wrapper -->
+    <main class="relative z-10">
+
+        <!-- 2. Hero Section ("For Bella") -->
+        <section id="home" class="min-h-screen flex items-center justify-center px-4 sm:px-6 pt-24 pb-16">
+            <div class="max-w-3xl mx-auto text-center">
+                <!-- Animated Glowing Heart Emblem (SVG) -->
+                <div class="inline-flex items-center justify-center mb-8">
+                    <div class="relative p-5 rounded-full bg-roseGlow/10 border border-roseGlow/25 shadow-2xl shadow-roseGlow/20">
+                        <svg class="w-16 h-16 sm:w-20 sm:h-20 animate-heart-pulse" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="heroHeartGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#ff4d7d"/>
+                                    <stop offset="55%" stop-color="#ff6b8b"/>
+                                    <stop offset="100%" stop-color="#ff8a65"/>
+                                </linearGradient>
+                            </defs>
+                            <path d="M32 56.5C32 56.5 8 41.2 8 22.8C8 14.8 14.3 8.5 22.1 8.5C26.7 8.5 30.8 10.8 32 14.3C33.2 10.8 37.3 8.5 41.9 8.5C49.7 8.5 56 14.8 56 22.8C56 41.2 32 56.5 32 56.5Z" fill="url(#heroHeartGrad)"/>
+                            <path d="M21 16C17.2 16 14.5 18.8 14.5 22.5" stroke="#fff5f7" stroke-opacity="0.65" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Pill Tag -->
+                <div class="mb-5">
+                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium tracking-wide bg-white/5 border border-roseGlow/30 text-roseGlow">
+                        <span class="w-2 h-2 rounded-full bg-roseGlow animate-ping"></span>
+                        A little corner of the internet made just for you
+                    </span>
+                </div>
+
+                <!-- Title -->
+                <h1 class="font-serif text-5xl sm:text-7xl md:text-8xl font-bold tracking-tight mb-6 gradient-text">
+                    For Bella
+                </h1>
+
+                <!-- Sincere Subtitle -->
+                <p class="text-base sm:text-lg md:text-xl text-softCream/80 leading-relaxed max-w-2xl mx-auto mb-10 font-light">
+                    Because words alone never quite feel like enough, I wanted to build a whole space dedicated to the best person in the world—celebrating how deeply I love you, every little thing that makes you shine, and how lucky I am to call you mine.
+                </p>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#letter" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold shadow-xl shadow-roseGlow/30 hover:shadow-roseGlow/50 hover:-translate-y-0.5 active:translate-y-0 transition-all">
+                        Read My Letter
+                    </a>
+                    <button id="send-heart-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-2xl glass-card text-softCream font-semibold border border-roseGlow/40 hover:border-roseGlow hover:bg-roseGlow/15 hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2.5">
+                        <svg class="w-5 h-5 text-roseGlow fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                        <span>Send a Heart</span>
+                        <span id="heart-counter" class="ml-1 px-2.5 py-0.5 rounded-full text-xs bg-roseGlow/25 text-softCream font-bold">0</span>
+                    </button>
+                </div>
+
+                <!-- Subtle Hint -->
+                <p class="mt-8 text-xs text-softCream/45 tracking-wide">
+                    Tip: Tap or click anywhere in the night sky to spark floating hearts ✨
+                </p>
+            </div>
+        </section>
+
+        <!-- 3. Interactive Love Letter Envelope -->
+        <section id="letter" class="py-20 sm:py-28 px-4 sm:px-6">
+            <div class="max-w-3xl mx-auto reveal">
+                <div class="text-center mb-12">
+                    <span class="text-xs uppercase tracking-[0.25em] text-warmCoral font-semibold">From My Heart</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2 text-softCream">A Letter for You</h2>
+                    <p class="text-softCream/65 mt-3 text-sm sm:text-base">Tap the sealed envelope below whenever you're ready to open it.</p>
+                </div>
+
+                <!-- Clickable Envelope -->
+                <div class="envelope-wrapper flex flex-col items-center">
+                    <button id="envelope-btn" type="button" aria-expanded="false" class="group relative w-full max-w-md aspect-[16/10] rounded-2xl glass-card border border-roseGlow/30 overflow-hidden shadow-2xl shadow-roseGlow/15 hover:border-roseGlow/60 transition-all focus:outline-none focus:ring-2 focus:ring-roseGlow">
+                        <!-- Envelope Body Background Pattern -->
+                        <div class="absolute inset-0 bg-gradient-to-br from-[#211a36] via-[#19132b] to-[#120e20]"></div>
+
+                        <!-- Bottom & Side Envelope Folds (SVG) -->
+                        <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true">
+                            <polygon points="0,250 200,130 400,250" fill="rgba(255, 77, 125, 0.08)" stroke="rgba(255, 245, 247, 0.08)" stroke-width="1"/>
+                            <polygon points="0,0 185,125 0,250" fill="rgba(255, 255, 255, 0.02)"/>
+                            <polygon points="400,0 215,125 400,250" fill="rgba(255, 255, 255, 0.02)"/>
+                        </svg>
+
+                        <!-- Top Flap -->
+                        <div class="envelope-flap absolute top-0 left-0 right-0 h-1/2 z-10 pointer-events-none">
+                            <svg class="w-full h-full drop-shadow-lg" viewBox="0 0 400 135" preserveAspectRatio="none" aria-hidden="true">
+                                <polygon points="0,0 400,0 200,130" fill="#241c3d" stroke="rgba(255, 77, 125, 0.25)" stroke-width="1.5"/>
+                            </svg>
+                        </div>
+
+                        <!-- Glowing Wax Seal -->
+                        <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center">
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-roseGlow to-[#c92a57] flex items-center justify-center shadow-[0_0_25px_rgba(255,77,125,0.65)] group-hover:scale-110 transition-transform border-2 border-softCream/30">
+                                <svg class="w-7 h-7 text-softCream fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Address Text -->
+                        <div class="absolute bottom-4 left-0 right-0 text-center z-20">
+                            <p class="font-serif italic text-lg sm:text-xl text-softCream">To: Bella</p>
+                            <p id="envelope-hint" class="text-xs text-roseGlow/90 mt-0.5 tracking-wider uppercase">Click to Open</p>
+                        </div>
+                    </button>
+
+                    <!-- Revealed Full Love Letter -->
+                    <div id="letter-panel" class="letter-panel w-full mt-6">
+                        <div class="glass-card rounded-3xl p-6 sm:p-10 md:p-12 border border-roseGlow/25 relative overflow-hidden">
+                            <!-- Subtle Corner Glow -->
+                            <div class="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-roseGlow/10 blur-3xl pointer-events-none"></div>
+
+                            <p class="font-serif italic text-2xl sm:text-3xl text-roseGlow mb-6">My Dearest Bella,</p>
+
+                            <div class="space-y-5 text-softCream/88 leading-relaxed text-base sm:text-lg font-light">
+                                <p>
+                                    I don't think you realize just how much lighter and brighter my entire world became the moment you walked into it. Every single day with you feels like a gift I never want to take for granted. Even on the quietest, most ordinary afternoons, just knowing you're in my life makes everything feel warmer, calmer, and infinitely more meaningful.
+                                </p>
+                                <p>
+                                    You have this effortless way of making people feel seen and cared for, and somehow I'm the lucky one who gets to experience that up close. I love the way your eyes light up when you talk about the things you care about, the sound of your laugh when something catches you off guard, and the gentle, genuine kindness you carry with you everywhere you go.
+                                </p>
+                                <p>
+                                    When life gets loud or overwhelming, you are my favorite place to land. Talking to you feels like exhaling after a long day. You inspire me to be a better, more patient, and more loving person simply by being who you are—never asking for perfection, just being completely, wonderfully yourself.
+                                </p>
+                                <p>
+                                    I built this little site because I wanted you to have something you can come back to whenever you need a reminder of how deeply you are cherished. Not just on big days or special occasions, but on random Tuesdays, late nights, and every single moment in between.
+                                </p>
+                                <p>
+                                    Thank you for being my favorite person, my best friend, and the best part of every day. I love you more than I could ever fit onto one screen.
+                                </p>
+                            </div>
+
+                            <div class="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div>
+                                    <p class="font-serif italic text-xl text-softCream">Forever yours,</p>
+                                    <p class="text-sm text-warmCoral mt-1">Always thinking of you ♥</p>
+                                </div>
+                                <button id="close-letter-btn" type="button" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-roseGlow/20 border border-white/15 hover:border-roseGlow/50 text-sm font-medium text-softCream transition-all">
+                                    Re-fold Letter
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. "Why I Love You" Section -->
+        <section id="reasons" class="py-20 sm:py-28 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-14 reveal">
+                    <span class="text-xs uppercase tracking-[0.25em] text-warmCoral font-semibold">Every Little Detail</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2 text-softCream">Why I Love You</h2>
+                    <p class="text-softCream/65 mt-3 text-sm sm:text-base max-w-xl mx-auto">
+                        Tap any card to flip it over and read a few of my favorite things about you.
+                    </p>
+                </div>
+
+                <!-- 6 Interactive 3D Flip Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16 reveal">
+                    <!-- Card 1: Her Smile -->
+                    <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about your smile">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front glass-card p-7 flex flex-col items-center justify-center text-center border border-white/10 hover:border-roseGlow/45 transition-colors">
+                                <div class="w-14 h-14 rounded-2xl bg-roseGlow/15 flex items-center justify-center mb-5 text-roseGlow">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M12 8a4 4 0 100 8 4 4 0 000-8z"/>
+                                    </svg>
+                                </div>
+                                <h3 class="font-serif text-2xl font-semibold text-softCream mb-2">Your Smile</h3>
+                                <p class="text-xs uppercase tracking-widest text-roseGlow/80">Tap to reveal</p>
+                            </div>
+                            <div class="flip-card-back glass-card p-7 flex flex-col justify-center text-center border border-roseGlow/50 bg-gradient-to-br from-roseGlow/20 via-[#1c152e] to-[#140f24]">
+                                <h4 class="font-serif text-xl text-roseGlow mb-3">Your Smile</h4>
+                                <p class="text-sm sm:text-base text-softCream/90 leading-relaxed font-light">
+                                    The second you smile, it feels like the whole room warms up. It's genuinely my favorite sight in the world, and it can turn my entire day around in half a second.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Her Laugh -->
+                    <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about your laugh">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front glass-card p-7 flex flex-col items-center justify-center text-center border border-white/10 hover:border-roseGlow/45 transition-colors">
+                                <div class="w-14 h-14 rounded-2xl bg-warmCoral/15 flex items-center justify-center mb-5 text-warmCoral">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+                                    </svg>
+                                </div>
+                                <h3 class="font-serif text-2xl font-semibold text-softCream mb-2">Your Laugh</h3>
+                                <p class="text-xs uppercase tracking-widest text-warmCoral/80">Tap to reveal</p>
+                            </div>
+                            <div class="flip-card-back glass-card p-7 flex flex-col justify-center text-center border border-warmCoral/50 bg-gradient-to-br from-warmCoral/20 via-[#1c152e] to-[#140f24]">
+                                <h4 class="font-serif text-xl text-warmCoral mb-3">Your Laugh</h4>
+                                <p class="text-sm sm:text-base text-softCream/90 leading-relaxed font-light">
+                                    Making you laugh is my favorite hobby. Your laugh is so real and contagious that even if I wasn't smiling before, I can't help grinning the moment I hear it.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Her Kindness -->
+                    <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about your kindness">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front glass-card p-7 flex flex-col items-center justify-center text-center border border-white/10 hover:border-roseGlow/45 transition-colors">
+                                <div class="w-14 h-14 rounded-2xl bg-roseGlow/15 flex items-center justify-center mb-5 text-roseGlow">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                    </svg>
+                                </div>
+                                <h3 class="font-serif text-2xl font-semibold text-softCream mb-2">Your Kindness</h3>
+                                <p class="text-xs uppercase tracking-widest text-roseGlow/80">Tap to reveal</p>
+                            </div>
+                            <div class="flip-card-back glass-card p-7 flex flex-col justify-center text-center border border-roseGlow/50 bg-gradient-to-br from-roseGlow/20 via-[#1c152e] to-[#140f24]">
+                                <h4 class="font-serif text-xl text-roseGlow mb-3">Your Kindness</h4>
+                                <p class="text-sm sm:text-base text-softCream/90 leading-relaxed font-light">
+                                    You have the biggest, gentlest heart. The way you care so deeply about the people around you—even in the smallest, quietest ways—makes me admire you more every day.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Talking to Her -->
+                    <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about talking to you">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front glass-card p-7 flex flex-col items-center justify-center text-center border border-white/10 hover:border-roseGlow/45 transition-colors">
+                                <div class="w-14 h-14 rounded-2xl bg-warmCoral/15 flex items-center justify-center mb-5 text-warmCoral">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                                    </svg>
+                                </div>
+                                <h3 class="font-serif text-2xl font-semibold text-softCream mb-2">How Easy It Is to Talk</h3>
+                                <p class="text-xs uppercase tracking-widest text-warmCoral/80">Tap to reveal</p>
+                            </div>
+                            <div class="flip-card-back glass-card p-7 flex flex-col justify-center text-center border border-warmCoral/50 bg-gradient-to-br from-warmCoral/20 via-[#1c152e] to-[#140f24]">
+                                <h4 class="font-serif text-xl text-warmCoral mb-3">Our Conversations</h4>
+                                <p class="text-sm sm:text-base text-softCream/90 leading-relaxed font-light">
+                                    Whether we're talking about everything or nothing at all, hours fly by like minutes with you. You're the first person I want to tell whenever anything happens.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: Ordinary Days -->
+                    <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about ordinary days">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front glass-card p-7 flex flex-col items-center justify-center text-center border border-white/10 hover:border-roseGlow/45 transition-colors">
+                                <div class="w-14 h-14 rounded-2xl bg-roseGlow/15 flex items-center justify-center mb-5 text-roseGlow">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                                    </svg>
+                                </div>
+                                <h3 class="font-serif text-2xl font-semibold text-softCream mb-2">Ordinary Days</h3>
+                                <p class="text-xs uppercase tracking-widest text-roseGlow/80">Tap to reveal</p>
+                            </div>
+                            <div class="flip-card-back glass-card p-7 flex flex-col justify-center text-center border border-roseGlow/50 bg-gradient-to-br from-roseGlow/20 via-[#1c152e] to-[#140f24]">
+                                <h4 class="font-serif text-xl text-roseGlow mb-3">Making Everything Special</h4>
+                                <p class="text-sm sm:text-base text-softCream/90 leading-relaxed font-light">
+                                    You turn the simplest moments—running errands, watching a movie, or just hanging out—into memories I end up replaying in my head with a smile.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 6: Just Being Herself -->
+                    <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about just being yourself">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front glass-card p-7 flex flex-col items-center justify-center text-center border border-white/10 hover:border-roseGlow/45 transition-colors">
+                                <div class="w-14 h-14 rounded-2xl bg-warmCoral/15 flex items-center justify-center mb-5 text-warmCoral">
+                                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15l-3.5 2 .67-3.9L6.3 10.3l3.95-.57L12 6l1.75 3.73 3.95.57-2.87 2.8.67 3.9L12 15z"/>
+                                    </svg>
+                                </div>
+                                <h3 class="font-serif text-2xl font-semibold text-softCream mb-2">Just Being You</h3>
+                                <p class="text-xs uppercase tracking-widest text-warmCoral/80">Tap to reveal</p>
+                            </div>
+                            <div class="flip-card-back glass-card p-7 flex flex-col justify-center text-center border border-warmCoral/50 bg-gradient-to-br from-warmCoral/20 via-[#1c152e] to-[#140f24]">
+                                <h4 class="font-serif text-xl text-warmCoral mb-3">Completely Yourself</h4>
+                                <p class="text-sm sm:text-base text-softCream/90 leading-relaxed font-light">
+                                    You never have to pretend or try to be anyone else. Every quirk, every little habit, and every piece of who you are is exactly what I fell in love with.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive 25+ Reason Generator -->
+                <div class="max-w-3xl mx-auto glass-card rounded-3xl p-7 sm:p-10 border border-roseGlow/25 text-center reveal">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-roseGlow/15 text-roseGlow text-xs font-semibold tracking-wider uppercase mb-5">
+                        <span id="reason-counter">Reason 1 of 25</span>
+                    </div>
+
+                    <div class="min-h-[92px] flex items-center justify-center mb-7">
+                        <p id="reason-text" class="font-serif italic text-xl sm:text-2xl text-softCream leading-relaxed transition-opacity duration-300">
+                            "I love the way your face lights up when you're genuinely excited about something."
+                        </p>
+                    </div>
+
+                    <button id="next-reason-btn" type="button" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold shadow-lg shadow-roseGlow/25 hover:shadow-roseGlow/45 hover:-translate-y-0.5 active:translate-y-0 transition-all">
+                        Show Me Another Reason
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Interactive "How Much I Love You" Meter -->
+        <section id="meter" class="py-20 sm:py-28 px-4 sm:px-6">
+            <div class="max-w-3xl mx-auto reveal">
+                <div id="meter-card" class="glass-card rounded-3xl p-7 sm:p-12 border border-roseGlow/30 text-center relative overflow-hidden">
+                    <span class="text-xs uppercase tracking-[0.25em] text-warmCoral font-semibold">Official Scientific Measurement</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2 mb-3 text-softCream">How Much I Love You</h2>
+                    <p class="text-softCream/65 text-sm sm:text-base mb-8">
+                        Keep clicking the button below to measure it accurately.
+                    </p>
+
+                    <!-- Percentage Display -->
+                    <div id="meter-percent" class="font-serif text-5xl sm:text-7xl font-bold gradient-text mb-4 transition-all duration-300">
+                        0%
+                    </div>
+
+                    <!-- Progress Bar Container -->
+                    <div class="w-full h-6 rounded-full bg-white/10 overflow-hidden p-1 mb-5 border border-white/10">
+                        <div id="meter-bar" class="h-full rounded-full bg-gradient-to-r from-roseGlow via-[#ff6b8b] to-warmCoral transition-all duration-500 ease-out" style="width: 0%;"></div>
+                    </div>
+
+                    <!-- Status Message -->
+                    <p id="meter-status" class="text-base sm:text-lg text-softCream/85 min-h-[3.5rem] flex items-center justify-center font-medium mb-8">
+                        Ready when you are, Bella. Tap below to start measuring!
+                    </p>
+
+                    <!-- Controls -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <button id="measure-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold shadow-xl shadow-roseGlow/30 hover:shadow-roseGlow/50 hover:-translate-y-0.5 active:translate-y-0 transition-all">
+                            Measure My Love
+                        </button>
+                        <button id="reset-meter-btn" type="button" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-softCream/85 text-sm font-medium transition-all">
+                            Reset Meter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. "Open When..." Interactive Cards ("And Everything Else") -->
+        <section id="open-when" class="py-20 sm:py-28 px-4 sm:px-6">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-14 reveal">
+                    <span class="text-xs uppercase tracking-[0.25em] text-warmCoral font-semibold">And Everything Else</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2 text-softCream">Open When...</h2>
+                    <p class="text-softCream/65 mt-3 text-sm sm:text-base max-w-xl mx-auto">
+                        Little notes tucked away for every kind of moment. Tap any envelope to open it.
+                    </p>
+                </div>
+
+                <!-- 6 Open When Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal">
+                    <button type="button" data-open-when="rough" class="open-when-btn group text-left glass-card rounded-2xl p-6 sm:p-7 border border-white/10 hover:border-roseGlow/55 hover:-translate-y-1 transition-all">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-11 h-11 rounded-xl bg-roseGlow/15 text-roseGlow flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                            </span>
+                            <span class="text-xs font-medium text-roseGlow/80 uppercase tracking-wider">Open Note</span>
+                        </div>
+                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you're having a rough day</h3>
+                    </button>
+
+                    <button type="button" data-open-when="miss" class="open-when-btn group text-left glass-card rounded-2xl p-6 sm:p-7 border border-white/10 hover:border-warmCoral/55 hover:-translate-y-1 transition-all">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-11 h-11 rounded-xl bg-warmCoral/15 text-warmCoral flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                </svg>
+                            </span>
+                            <span class="text-xs font-medium text-warmCoral/80 uppercase tracking-wider">Open Note</span>
+                        </div>
+                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you miss me</h3>
+                    </button>
+
+                    <button type="button" data-open-when="amazing" class="open-when-btn group text-left glass-card rounded-2xl p-6 sm:p-7 border border-white/10 hover:border-roseGlow/55 hover:-translate-y-1 transition-all">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-11 h-11 rounded-xl bg-roseGlow/15 text-roseGlow flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                                </svg>
+                            </span>
+                            <span class="text-xs font-medium text-roseGlow/80 uppercase tracking-wider">Open Note</span>
+                        </div>
+                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you need a reminder of how amazing you are</h3>
+                    </button>
+
+                    <button type="button" data-open-when="sleep" class="open-when-btn group text-left glass-card rounded-2xl p-6 sm:p-7 border border-white/10 hover:border-warmCoral/55 hover:-translate-y-1 transition-all">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-11 h-11 rounded-xl bg-warmCoral/15 text-warmCoral flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                                </svg>
+                            </span>
+                            <span class="text-xs font-medium text-warmCoral/80 uppercase tracking-wider">Open Note</span>
+                        </div>
+                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you can't sleep</h3>
+                    </button>
+
+                    <button type="button" data-open-when="smile" class="open-when-btn group text-left glass-card rounded-2xl p-6 sm:p-7 border border-white/10 hover:border-roseGlow/55 hover:-translate-y-1 transition-all">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-11 h-11 rounded-xl bg-roseGlow/15 text-roseGlow flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </span>
+                            <span class="text-xs font-medium text-roseGlow/80 uppercase tracking-wider">Open Note</span>
+                        </div>
+                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you want to smile</h3>
+                    </button>
+
+                    <button type="button" data-open-when="happy" class="open-when-btn group text-left glass-card rounded-2xl p-6 sm:p-7 border border-white/10 hover:border-warmCoral/55 hover:-translate-y-1 transition-all">
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="w-11 h-11 rounded-xl bg-warmCoral/15 text-warmCoral flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M12 8a4 4 0 100 8 4 4 0 000-8z"/>
+                                </svg>
+                            </span>
+                            <span class="text-xs font-medium text-warmCoral/80 uppercase tracking-wider">Open Note</span>
+                        </div>
+                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you're happy</h3>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. "My Promises to You" & Playful Ending Widget -->
+        <section id="promises" class="py-20 sm:py-28 px-4 sm:px-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-14 reveal">
+                    <span class="text-xs uppercase tracking-[0.25em] text-warmCoral font-semibold">Always & In All Ways</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2 text-softCream">My Promises to You</h2>
+                </div>
+
+                <!-- 6 Heartfelt Promises -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-20 reveal">
+                    <div class="glass-card rounded-2xl p-6 border border-white/10 flex items-start gap-4">
+                        <span class="shrink-0 w-9 h-9 rounded-full bg-roseGlow/20 text-roseGlow flex items-center justify-center font-serif font-bold">1</span>
+                        <div>
+                            <h3 class="font-serif text-xl text-softCream mb-1.5">Always Listening</h3>
+                            <p class="text-sm text-softCream/75 leading-relaxed">I promise to truly listen—whether you're venting about a long day, sharing a random dream, or telling me about the little things that matter to you.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-6 border border-white/10 flex items-start gap-4">
+                        <span class="shrink-0 w-9 h-9 rounded-full bg-warmCoral/20 text-warmCoral flex items-center justify-center font-serif font-bold">2</span>
+                        <div>
+                            <h3 class="font-serif text-xl text-softCream mb-1.5">Always Making You Laugh</h3>
+                            <p class="text-sm text-softCream/75 leading-relaxed">I promise to keep being goofy, telling terrible jokes, and doing whatever it takes to bring out that laugh I love so much.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-6 border border-white/10 flex items-start gap-4">
+                        <span class="shrink-0 w-9 h-9 rounded-full bg-roseGlow/20 text-roseGlow flex items-center justify-center font-serif font-bold">3</span>
+                        <div>
+                            <h3 class="font-serif text-xl text-softCream mb-1.5">Always Supporting You</h3>
+                            <p class="text-sm text-softCream/75 leading-relaxed">I promise to be your loudest cheerleader in every goal you chase, every milestone you hit, and every new chapter you step into.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-6 border border-white/10 flex items-start gap-4">
+                        <span class="shrink-0 w-9 h-9 rounded-full bg-warmCoral/20 text-warmCoral flex items-center justify-center font-serif font-bold">4</span>
+                        <div>
+                            <h3 class="font-serif text-xl text-softCream mb-1.5">There on Good & Bad Days</h3>
+                            <p class="text-sm text-softCream/75 leading-relaxed">I promise to stand right beside you—celebrating the sunny days and holding you steady whenever the skies feel a little heavy.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-6 border border-white/10 flex items-start gap-4">
+                        <span class="shrink-0 w-9 h-9 rounded-full bg-roseGlow/20 text-roseGlow flex items-center justify-center font-serif font-bold">5</span>
+                        <div>
+                            <h3 class="font-serif text-xl text-softCream mb-1.5">Reminding You You're Loved</h3>
+                            <p class="text-sm text-softCream/75 leading-relaxed">I promise to never let you wonder how much you mean to me—through my words, my actions, and all the small moments in between.</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-2xl p-6 border border-white/10 flex items-start gap-4">
+                        <span class="shrink-0 w-9 h-9 rounded-full bg-warmCoral/20 text-warmCoral flex items-center justify-center font-serif font-bold">6</span>
+                        <div>
+                            <h3 class="font-serif text-xl text-softCream mb-1.5">Never Taking You for Granted</h3>
+                            <p class="text-sm text-softCream/75 leading-relaxed">I promise to keep choosing you, appreciating you, and treating what we have as the rare, wonderful thing it is.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Playful Interactive Ending Widget -->
+                <div class="glass-card rounded-3xl p-8 sm:p-12 border border-roseGlow/35 text-center reveal">
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-warmCoral/15 text-warmCoral text-xs font-semibold uppercase tracking-widest mb-4">
+                        One Last Thing
+                    </span>
+                    <h3 class="font-serif text-2xl sm:text-4xl font-bold text-softCream mb-4">
+                        Quick question, Bella: Do you know how much you mean to me?
+                    </h3>
+                    <p id="question-response" class="text-base sm:text-lg text-roseGlow/95 min-h-[3.5rem] flex items-center justify-center font-medium mb-7 transition-all">
+                        Be honest now!
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                        <button id="yes-know-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold shadow-xl shadow-roseGlow/30 hover:shadow-roseGlow/50 hover:-translate-y-0.5 transition-all">
+                            Yes, I know! ♥
+                        </button>
+                        <button id="tell-again-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/5 hover:bg-roseGlow/15 border border-white/15 hover:border-roseGlow/45 text-softCream font-semibold transition-all">
+                            Tell me again
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 8. Heartfelt Footer -->
+    <footer class="relative z-10 border-t border-white/10 py-10 px-4 text-center">
+        <p class="font-serif italic text-lg text-softCream/90">Made just for Bella • Always & Forever</p>
+        <p class="text-xs text-softCream/45 mt-2">Every pixel written with love.</p>
+    </footer>
+
+    <!-- Modal Overlay for "Open When..." Cards -->
+    <div id="open-when-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-content glass-card w-full max-w-lg rounded-3xl p-7 sm:p-9 border border-roseGlow/35 relative">
+            <button id="modal-close-btn" type="button" aria-label="Close modal" class="absolute top-5 right-5 p-2 rounded-xl text-softCream/60 hover:text-softCream hover:bg-white/10 transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <span class="text-xs uppercase tracking-[0.2em] text-warmCoral font-semibold">For Bella</span>
+            <h3 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-softCream mt-2 mb-5 pr-8"></h3>
+            <div id="modal-body" class="space-y-4 text-softCream/88 text-base leading-relaxed font-light"></div>
+
+            <div class="mt-8 pt-5 border-t border-white/10 flex items-center justify-between">
+                <span class="font-serif italic text-roseGlow">Always here for you ♥</span>
+                <button id="modal-done-btn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream text-sm font-semibold shadow-md shadow-roseGlow/25">
+                    Close Note
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        /* =====================================================================
+           1. BACKGROUND CANVAS: TWINKLING STARS, FLOATING HEARTS & CONFETTI
+           ===================================================================== */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        const stars = [];
+        const ambientHearts = [];
+        const burstParticles = [];
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        function initBackgroundParticles() {
+            stars.length = 0;
+            ambientHearts.length = 0;
+
+            const starCount = Math.min(95, Math.floor((width * height) / 14000));
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 1.5 + 0.4,
+                    alpha: Math.random() * 0.7 + 0.2,
+                    speed: Math.random() * 0.015 + 0.005,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+
+            const heartCount = Math.min(18, Math.max(10, Math.floor(width / 90)));
+            for (let i = 0; i < heartCount; i++) {
+                ambientHearts.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: Math.random() * 7 + 5,
+                    speedY: Math.random() * 0.35 + 0.15,
+                    drift: Math.random() * 0.6 - 0.3,
+                    alpha: Math.random() * 0.22 + 0.08,
+                    color: Math.random() > 0.4 ? '#ff4d7d' : '#ff8a65'
+                });
+            }
+        }
+
+        function drawHeartShape(c, x, y, size, color, alpha, rotation = 0) {
+            c.save();
+            c.translate(x, y);
+            c.rotate(rotation);
+            c.globalAlpha = Math.max(0, Math.min(1, alpha));
+            c.fillStyle = color;
+            c.beginPath();
+            const topCurveHeight = size * 0.3;
+            c.moveTo(0, topCurveHeight);
+            c.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            c.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.35, 0, size);
+            c.bezierCurveTo(0, (size + topCurveHeight) / 1.35, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            c.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            c.closePath();
+            c.fill();
+            c.restore();
+        }
+
+        function spawnHeartBurst(x, y, count = 12, includeConfetti = false) {
+            const palette = ['#ff4d7d', '#ff8a65', '#fff5f7', '#ff6b9d', '#ffb347'];
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.6;
+                const speed = Math.random() * 4.5 + 1.8;
+                burstParticles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1.5,
+                    gravity: 0.06,
+                    size: Math.random() * 9 + 7,
+                    alpha: 1,
+                    decay: Math.random() * 0.012 + 0.008,
+                    rotation: (Math.random() - 0.5) * 0.6,
+                    rotSpeed: (Math.random() - 0.5) * 0.08,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    type: includeConfetti && Math.random() > 0.5 ? 'confetti' : 'heart'
+                });
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Draw twinkling stars
+            for (const s of stars) {
+                s.phase += s.speed;
+                const currentAlpha = s.alpha * (0.55 + 0.45 * Math.sin(s.phase));
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 245, 247, ${currentAlpha})`;
+                ctx.fill();
+            }
+
+            // Draw gentle floating ambient hearts
+            for (const h of ambientHearts) {
+                h.y -= h.speedY;
+                h.x += Math.sin(h.y * 0.01) * 0.35 + h.drift * 0.2;
+                if (h.y < -20) {
+                    h.y = height + 20;
+                    h.x = Math.random() * width;
+                }
+                drawHeartShape(ctx, h.x, h.y, h.size, h.color, h.alpha);
+            }
+
+            // Draw interactive burst hearts & confetti
+            for (let i = burstParticles.length - 1; i >= 0; i--) {
+                const p = burstParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.rotation += p.rotSpeed;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    burstParticles.splice(i, 1);
+                    continue;
+                }
+
+                if (p.type === 'heart') {
+                    drawHeartShape(ctx, p.x, p.y, p.size, p.color, p.alpha, p.rotation);
+                } else {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+                    ctx.restore();
+                }
+            }
+
+            requestAnimationFrame(animateCanvas);
+        }
+
+        // Click anywhere on background to spawn tiny floating heart sparkles
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('button, a, .flip-card, #open-when-modal .modal-content')) return;
+            spawnHeartBurst(e.clientX, e.clientY, 7, false);
+        });
+
+        /* =====================================================================
+           2. MOBILE NAVIGATION MENU
+           ===================================================================== */
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIconOpen = document.getElementById('menu-icon-open');
+        const menuIconClose = document.getElementById('menu-icon-close');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            const isHidden = mobileMenu.classList.toggle('hidden');
+            menuIconOpen.classList.toggle('hidden', !isHidden);
+            menuIconClose.classList.toggle('hidden', isHidden);
+        });
+
+        document.querySelectorAll('.mobile-link').forEach((link) => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                menuIconOpen.classList.remove('hidden');
+                menuIconClose.classList.add('hidden');
+            });
+        });
+
+        /* =====================================================================
+           3. HERO "SEND A HEART" BUTTON & LIVE COUNTER
+           ===================================================================== */
+        let heartsSent = 0;
+        const sendHeartBtn = document.getElementById('send-heart-btn');
+        const heartCounterEl = document.getElementById('heart-counter');
+
+        sendHeartBtn.addEventListener('click', (e) => {
+            heartsSent++;
+            heartCounterEl.textContent = heartsSent;
+            const rect = sendHeartBtn.getBoundingClientRect();
+            spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, false);
+        });
+
+        /* =====================================================================
+           4. INTERACTIVE LOVE LETTER ENVELOPE
+           ===================================================================== */
+        const envelopeBtn = document.getElementById('envelope-btn');
+        const envelopeHint = document.getElementById('envelope-hint');
+        const letterPanel = document.getElementById('letter-panel');
+        const closeLetterBtn = document.getElementById('close-letter-btn');
+        let isLetterOpen = false;
+
+        function toggleLetter(openState) {
+            isLetterOpen = openState;
+            envelopeBtn.classList.toggle('envelope-open', isLetterOpen);
+            envelopeBtn.setAttribute('aria-expanded', String(isLetterOpen));
+            letterPanel.classList.toggle('open', isLetterOpen);
+            envelopeHint.textContent = isLetterOpen ? 'Letter Opened ♥' : 'Click to Open';
+
+            if (isLetterOpen) {
+                const rect = envelopeBtn.getBoundingClientRect();
+                spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 18, false);
+            }
+        }
+
+        envelopeBtn.addEventListener('click', () => toggleLetter(!isLetterOpen));
+        closeLetterBtn.addEventListener('click', () => {
+            toggleLetter(false);
+            envelopeBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        /* =====================================================================
+           5. 3D FLIP CARDS & 25-REASON GENERATOR
+           ===================================================================== */
+        document.querySelectorAll('.flip-card').forEach((card) => {
+            const flip = () => card.classList.toggle('flipped');
+            card.addEventListener('click', flip);
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    flip();
+                }
+            });
+        });
+
+        const reasonsList = [
+            "I love the way your face lights up when you're genuinely excited about something.",
+            "I love how safe and at home I feel whenever I'm right next to you.",
+            "I love your laugh—especially the one that happens when you're trying not to laugh.",
+            "I love how thoughtful you are about the little things most people would overlook.",
+            "I love that even doing absolutely nothing with you is still the best part of my week.",
+            "I love the way you care so fiercely for the people you love.",
+            "I love how easy it is to be completely myself around you without ever holding back.",
+            "I love your sense of humor and all the inside jokes that only we understand.",
+            "I love the way you look at me when you think I'm not paying attention.",
+            "I love how you make every ordinary day feel like something worth remembering.",
+            "I love your voice—hearing it at the end of a long day instantly calms me down.",
+            "I love how strong and resilient you are, even on days when you doubt yourself.",
+            "I love the way your eyes sparkle when you talk about your favorite things.",
+            "I love how kind you are to everyone you meet, just because that's who you are.",
+            "I love that you're the first person I want to text the second something good or funny happens.",
+            "I love the warmth you bring into every room you walk into.",
+            "I love how you inspire me to be a better, kinder, more patient person every day.",
+            "I love the little sleepy version of you when we stay up talking way too late.",
+            "I love how genuinely happy you get for other people's success.",
+            "I love the way you make me feel understood without me even having to explain everything.",
+            "I love how every memory I have with you is one I want to keep forever.",
+            "I love your curiosity, your creativity, and the way your mind works.",
+            "I love how holding your hand makes every stressful thought quiet down.",
+            "I love that with you, the future is something I'm genuinely excited about.",
+            "I love you simply because you're Bella—and there is nobody else in the world like you."
+        ];
+
+        let currentReasonIndex = 0;
+        const reasonCounterEl = document.getElementById('reason-counter');
+        const reasonTextEl = document.getElementById('reason-text');
+        const nextReasonBtn = document.getElementById('next-reason-btn');
+
+        nextReasonBtn.addEventListener('click', () => {
+            currentReasonIndex = (currentReasonIndex + 1) % reasonsList.length;
+            reasonTextEl.style.opacity = '0';
+            setTimeout(() => {
+                reasonCounterEl.textContent = `Reason ${currentReasonIndex + 1} of ${reasonsList.length}`;
+                reasonTextEl.textContent = `"${reasonsList[currentReasonIndex]}"`;
+                reasonTextEl.style.opacity = '1';
+            }, 200);
+        });
+
+        /* =====================================================================
+           6. INTERACTIVE "HOW MUCH I LOVE YOU" METER
+           ===================================================================== */
+        const meterStages = [
+            { percent: '25%', width: '25%', msg: "Warming up... that's barely scratching the surface!" },
+            { percent: '60%', width: '60%', msg: "Getting closer, Bella, keep clicking..." },
+            { percent: '100%', width: '100%', msg: "100%! Wait... that's still nowhere near enough." },
+            { percent: '500%', width: '100%', msg: "Whoa, the needle is bending! Definitely way past 100%." },
+            { percent: '10,000%', width: '100%', msg: "Warning: Love levels critically high! System overheating!" },
+            { percent: '∞%', width: '100%', msg: "∞% — Error: Too much love to calculate! You broke the meter, Bella ♥", overflow: true }
+        ];
+
+        let meterStep = -1;
+        const meterCard = document.getElementById('meter-card');
+        const meterPercentEl = document.getElementById('meter-percent');
+        const meterBarEl = document.getElementById('meter-bar');
+        const meterStatusEl = document.getElementById('meter-status');
+        const measureBtn = document.getElementById('measure-btn');
+        const resetMeterBtn = document.getElementById('reset-meter-btn');
+
+        measureBtn.addEventListener('click', () => {
+            if (meterStep < meterStages.length - 1) {
+                meterStep++;
+                const stage = meterStages[meterStep];
+                meterPercentEl.textContent = stage.percent;
+                meterBarEl.style.width = stage.width;
+                meterStatusEl.textContent = stage.msg;
+
+                if (stage.overflow) {
+                    meterCard.classList.remove('animate-shake');
+                    void meterCard.offsetWidth; // trigger reflow
+                    meterCard.classList.add('animate-shake');
+                    measureBtn.textContent = 'Maximum Love Reached ♥';
+                    measureBtn.disabled = true;
+                    measureBtn.classList.add('opacity-75', 'cursor-not-allowed');
+
+                    // Celebratory canvas confetti & heart burst
+                    const rect = meterCard.getBoundingClientRect();
+                    spawnHeartBurst(rect.left + rect.width * 0.25, rect.top + rect.height * 0.4, 28, true);
+                    spawnHeartBurst(rect.left + rect.width * 0.75, rect.top + rect.height * 0.4, 28, true);
+                    spawnHeartBurst(rect.left + rect.width * 0.5, rect.top + rect.height * 0.3, 35, true);
+                } else {
+                    const rect = measureBtn.getBoundingClientRect();
+                    spawnHeartBurst(rect.left + rect.width / 2, rect.top, 8, false);
+                }
+            }
+        });
+
+        resetMeterBtn.addEventListener('click', () => {
+            meterStep = -1;
+            meterPercentEl.textContent = '0%';
+            meterBarEl.style.width = '0%';
+            meterStatusEl.textContent = 'Ready when you are, Bella. Tap below to start measuring!';
+            measureBtn.textContent = 'Measure My Love';
+            measureBtn.disabled = false;
+            measureBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            meterCard.classList.remove('animate-shake');
+        });
+
+        /* =====================================================================
+           7. "OPEN WHEN..." MODAL LETTERS
+           ===================================================================== */
+        const openWhenNotes = {
+            rough: {
+                title: "When You're Having a Rough Day",
+                paragraphs: [
+                    "Take a slow, deep breath, Bella. I'm so sorry today has been heavy, and I wish I could reach right through this screen and pull you into the biggest hug.",
+                    "You don't have to carry everything all at once, and you don't have to pretend you're okay when you're tired. Bad days don't erase how strong, capable, and wonderful you are.",
+                    "Let today be over as soon as it can. Drink some water, wrap yourself in something cozy, and remember that I'm always in your corner—ready to listen, distract you, or just sit with you until it feels lighter."
+                ]
+            },
+            miss: {
+                title: "When You Miss Me",
+                paragraphs: [
+                    "If you're opening this right now, I can almost guarantee I'm missing you just as much—probably even more.",
+                    "Even when we're apart, you're still my favorite thought throughout the day. Every little funny thing I see makes me wish you were standing right next to me so I could show you.",
+                    "Count down the hours with me until I get to see your smile again. Until then, send me a text or call me—I'm always just a second away."
+                ]
+            },
+            amazing: {
+                title: "When You Need a Reminder of How Amazing You Are",
+                paragraphs: [
+                    "In case your brain is being way too hard on you today, let me set the record straight: you are extraordinary, Bella.",
+                    "You are kind, funny, smart, beautiful inside and out, and you bring so much light into the lives of everyone lucky enough to know you.",
+                    "You don't have to be perfect to be deeply loved. Just being you—exactly as you are right now—is more than enough, and I am endlessly proud of you."
+                ]
+            },
+            sleep: {
+                title: "When You Can't Sleep",
+                paragraphs: [
+                    "Hey, night owl. If your thoughts are racing right now, try letting go of everything that can wait until tomorrow—it doesn't need to be solved at 2 AM.",
+                    "Close your eyes, relax your shoulders, and picture us having the coziest, quietest evening together with nowhere we need to be.",
+                    "You are safe, you are loved, and tomorrow is a fresh start. Sweet dreams, Bella."
+                ]
+            },
+            smile: {
+                title: "When You Want to Smile",
+                paragraphs: [
+                    "Here is your official reminder that somewhere right now, I'm probably thinking about you with a ridiculous grin on my face.",
+                    "Think about our funniest inside jokes, the times we couldn't stop laughing over something completely silly, and all the fun adventures we still have ahead of us.",
+                    "Also—just in case you forgot—you have the prettiest smile in the world, and I hope this little note just brought it out."
+                ]
+            },
+            happy: {
+                title: "When You're Happy",
+                paragraphs: [
+                    "Hearing that you're happy is literally my favorite thing in the universe! Hold onto this feeling and soak up every single second of it.",
+                    "You deserve every bit of joy, peace, and good news that comes your way. Whatever made you smile today, I hope it keeps going all week long.",
+                    "Tell me all about it when we talk—I want to celebrate with you!"
+                ]
+            }
+        };
+
+        const modalBackdrop = document.getElementById('open-when-modal');
+        const modalTitleEl = document.getElementById('modal-title');
+        const modalBodyEl = document.getElementById('modal-body');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+        const modalDoneBtn = document.getElementById('modal-done-btn');
+
+        function openNoteModal(key) {
+            const note = openWhenNotes[key];
+            if (!note) return;
+            modalTitleEl.textContent = note.title;
+            modalBodyEl.innerHTML = note.paragraphs.map((p) => `<p>${p}</p>`).join('');
+            modalBackdrop.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeNoteModal() {
+            modalBackdrop.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('.open-when-btn').forEach((btn) => {
+            btn.addEventListener('click', () => openNoteModal(btn.dataset.openWhen));
+        });
+
+        modalCloseBtn.addEventListener('click', closeNoteModal);
+        modalDoneBtn.addEventListener('click', closeNoteModal);
+        modalBackdrop.addEventListener('click', (e) => {
+            if (e.target === modalBackdrop) closeNoteModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modalBackdrop.classList.contains('active')) {
+                closeNoteModal();
+            }
+        });
+
+        /* =====================================================================
+           8. PLAYFUL ENDING WIDGET
+           ===================================================================== */
+        const yesKnowBtn = document.getElementById('yes-know-btn');
+        const tellAgainBtn = document.getElementById('tell-again-btn');
+        const questionResponseEl = document.getElementById('question-response');
+
+        const sweetCompliments = [
+            "You mean the entire world to me, Bella—more than words could ever say.",
+            "You're my favorite person to talk to, laugh with, and dream about the future with.",
+            "Every single day is better just because you're in it. Now press 'Yes, I know!' ♥",
+            "Seriously, you're the absolute best thing that's ever happened to me. Okay, now you definitely know!"
+        ];
+        let complimentIndex = 0;
+
+        yesKnowBtn.addEventListener('click', () => {
+            questionResponseEl.textContent = "Good! Because I love you endlessly, Bella — today, tomorrow, and always. ♥";
+            const rect = yesKnowBtn.getBoundingClientRect();
+            spawnHeartBurst(rect.left + rect.width / 2, rect.top, 36, true);
+            spawnHeartBurst(window.innerWidth * 0.25, window.innerHeight * 0.5, 22, true);
+            spawnHeartBurst(window.innerWidth * 0.75, window.innerHeight * 0.5, 22, true);
+        });
+
+        tellAgainBtn.addEventListener('click', () => {
+            questionResponseEl.textContent = sweetCompliments[complimentIndex];
+            complimentIndex = (complimentIndex + 1) % sweetCompliments.length;
+            const rect = tellAgainBtn.getBoundingClientRect();
+            spawnHeartBurst(rect.left + rect.width / 2, rect.top, 10, false);
+        });
+
+        /* =====================================================================
+           9. SCROLL REVEAL (INTERSECTION OBSERVER) & INITIALIZATION
+           ===================================================================== */
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initBackgroundParticles();
+        });
+
+        window.onload = function () {
+            resizeCanvas();
+            initBackgroundParticles();
+            animateCanvas();
+        };
+    </script>
+</body>
+</html>
