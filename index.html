@@ -71,9 +71,28 @@
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
         }
 
+        .velvet-card-glow {
+            background: linear-gradient(155deg, rgba(35, 19, 44, 0.94) 0%, rgba(20, 11, 27, 0.96) 100%);
+            border: 1px solid rgba(255, 92, 138, 0.28);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 245, 247, 0.06);
+        }
+
         .velvet-nav {
             background: rgba(14, 8, 20, 0.94);
             border-bottom: 1px solid rgba(255, 92, 138, 0.15);
+        }
+
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 100%;
+            z-index: 60;
+            transform-origin: left center;
+            transform: scaleX(0);
+            background: linear-gradient(90deg, #ff5c8a, #ff8fa3, #ffd1dc);
+            pointer-events: none;
         }
 
         @keyframes heartPulse {
@@ -91,20 +110,68 @@
             will-change: transform, opacity;
         }
 
+        @keyframes hugRipple {
+            0% {
+                transform: translate(-50%, -50%) scale(0.2);
+                opacity: 0.85;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(3.4);
+                opacity: 0;
+            }
+        }
+        .hug-ripple-ring {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            width: 180px;
+            height: 180px;
+            border-radius: 9999px;
+            border: 2px solid rgba(255, 143, 163, 0.75);
+            background: radial-gradient(circle, rgba(255, 92, 138, 0.22), transparent 70%);
+            pointer-events: none;
+            z-index: 55;
+            animation: hugRipple 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
         body.calm-mode .animate-heart-pulse {
             animation: none;
         }
 
+        /* Fail-safe scroll reveals: visible by default unless JS enables reveal-ready */
         .reveal {
-            opacity: 0;
-            transform: translateY(22px);
-            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-                        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform, opacity;
-        }
-        .reveal.visible {
             opacity: 1;
             transform: translateY(0);
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-ready .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+        }
+        .reveal-ready .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .mood-pill {
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.18s ease, color 0.2s ease;
+        }
+        .mood-pill.active {
+            background: linear-gradient(135deg, #ff5c8a, #ff8fa3);
+            color: #fff5f7;
+            border-color: transparent;
+            box-shadow: 0 6px 18px rgba(255, 92, 138, 0.32);
+        }
+
+        .star-wish-card {
+            background: linear-gradient(145deg, rgba(36, 18, 46, 0.9), rgba(18, 10, 26, 0.94));
+            border: 1px solid rgba(255, 143, 163, 0.24);
+            transition: transform 0.22s ease, border-color 0.22s ease;
+        }
+        .star-wish-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 92, 138, 0.55);
         }
 
         .flip-card {
@@ -236,6 +303,7 @@
 </head>
 <body class="antialiased selection:bg-roseGlow/30 selection:text-softCream">
 
+    <div id="scroll-progress" aria-hidden="true"></div>
     <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
     <header class="fixed top-0 left-0 right-0 z-40 velvet-nav">
@@ -250,10 +318,11 @@
                     <span class="font-serif text-lg sm:text-xl font-semibold tracking-wide text-softCream whitespace-nowrap">For Bella</span>
                 </a>
 
-                <nav class="hidden lg:flex items-center gap-5 text-sm font-medium text-softCream/80">
+                <nav class="hidden lg:flex items-center gap-4 xl:gap-5 text-sm font-medium text-softCream/80">
                     <a href="#home" class="whitespace-nowrap hover:text-roseGlow transition-colors">Home</a>
-                    <a href="#letter" class="whitespace-nowrap hover:text-roseGlow transition-colors">Love Letter</a>
+                    <a href="#letter" class="whitespace-nowrap hover:text-roseGlow transition-colors">Letter</a>
                     <a href="#weekly" class="whitespace-nowrap hover:text-roseGlow transition-colors">Every Day</a>
+                    <a href="#wishes" class="whitespace-nowrap hover:text-roseGlow transition-colors">Wishes</a>
                     <a href="#messages" class="whitespace-nowrap hover:text-roseGlow transition-colors">Messages</a>
                     <a href="#reasons" class="whitespace-nowrap hover:text-roseGlow transition-colors">Reasons</a>
                     <a href="#meter" class="whitespace-nowrap hover:text-roseGlow transition-colors">Love Meter</a>
@@ -262,8 +331,11 @@
                 </nav>
 
                 <div class="flex items-center gap-2">
-                    <button id="calm-mode-btn" type="button" aria-pressed="false" class="whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-medium border border-roseGlow/30 bg-velvet text-softCream/85 hover:text-roseGlow hover:border-roseGlow transition-colors">
-                        Calm Mode: Off
+                    <button id="sound-toggle-btn" type="button" aria-pressed="true" title="Toggle soft romantic chimes" class="whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium border border-warmCoral/30 bg-velvet text-softCream/85 hover:text-warmCoral hover:border-warmCoral transition-colors">
+                        Chimes: On
+                    </button>
+                    <button id="calm-mode-btn" type="button" aria-pressed="false" class="whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-medium border border-roseGlow/30 bg-velvet text-softCream/85 hover:text-roseGlow hover:border-roseGlow transition-colors">
+                        Calm: Off
                     </button>
                     <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-xl text-softCream/85 hover:text-roseGlow hover:bg-white/5 transition-colors">
                         <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -280,12 +352,13 @@
         <div id="mobile-menu" class="hidden lg:hidden border-t border-white/10 bg-midnight px-4 pt-2 pb-5 space-y-1">
             <a href="#home" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Home</a>
             <a href="#letter" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Love Letter</a>
-            <a href="#weekly" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Every Day</a>
-            <a href="#messages" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Messages</a>
-            <a href="#reasons" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Reasons</a>
+            <a href="#weekly" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Every Day of the Week</a>
+            <a href="#wishes" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Wish Upon a Star</a>
+            <a href="#messages" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Our Messages</a>
+            <a href="#reasons" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Why I Love You</a>
             <a href="#meter" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Love Meter</a>
-            <a href="#open-when" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Open When</a>
-            <a href="#promises" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Promises</a>
+            <a href="#open-when" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">Open When...</a>
+            <a href="#promises" class="mobile-link block px-3 py-2.5 rounded-xl text-softCream/90 hover:bg-roseGlow/15 hover:text-roseGlow transition-colors">My Promises</a>
         </div>
     </header>
 
@@ -293,7 +366,7 @@
 
         <section id="home" class="min-h-screen flex items-center justify-center px-4 sm:px-6 pt-24 pb-16">
             <div class="max-w-3xl mx-auto text-center">
-                <div class="inline-flex items-center justify-center mb-7">
+                <div class="inline-flex items-center justify-center mb-6">
                     <div class="relative p-5 rounded-full bg-roseGlow/10 border border-roseGlow/30 shadow-[0_0_40px_rgba(255,92,138,0.25)]">
                         <svg class="w-16 h-16 sm:w-20 sm:h-20 animate-heart-pulse" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                             <defs>
@@ -310,7 +383,7 @@
                 </div>
 
                 <div class="mb-5 flex flex-col items-center gap-2.5">
-                    <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium tracking-wide bg-velvet border border-roseGlow/30 text-warmCoral">
+                    <span id="hero-greeting-pill" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium tracking-wide bg-velvet border border-roseGlow/30 text-warmCoral">
                         A little corner of the internet made just for you
                     </span>
                     <a id="hero-today-link" href="#weekly" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-roseGlow/15 hover:bg-roseGlow/25 border border-roseGlow/45 text-softCream transition-colors">
@@ -323,29 +396,33 @@
                     For Bella
                 </h1>
 
-                <p class="text-base sm:text-lg md:text-xl text-softCream/80 leading-relaxed max-w-2xl mx-auto mb-9 font-light">
-                    Because words alone never quite feel like enough, I wanted to build a whole space dedicated to the best person in the world—celebrating how deeply I love you, every little thing that makes you shine, and how lucky I am to call you mine.
+                <p class="text-base sm:text-lg md:text-xl text-softCream/80 leading-relaxed max-w-2xl mx-auto mb-8 font-light">
+                    Because words alone never quite feel like enough, I built a whole living world dedicated to the best person in my life—celebrating how deeply I love you, every day of the week, and every moment we share.
                 </p>
 
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
-                    <a href="#letter" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold hover:opacity-95 transition-transform hover:-translate-y-0.5 active:translate-y-0">
+                <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3.5 mb-8">
+                    <a href="#letter" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold hover:opacity-95 transition-transform hover:-translate-y-0.5 active:translate-y-0">
                         Read My Letter
                     </a>
-                    <button id="send-heart-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-2xl velvet-card text-softCream font-semibold border border-roseGlow/45 hover:border-roseGlow hover:bg-roseGlow/15 transition-transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2.5">
+                    <button id="send-heart-btn" type="button" class="w-full sm:w-auto px-7 py-4 rounded-2xl velvet-card text-softCream font-semibold border border-roseGlow/45 hover:border-roseGlow hover:bg-roseGlow/15 transition-transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2.5">
                         <svg class="w-5 h-5 text-roseGlow fill-current" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                         </svg>
                         <span>Send a Heart</span>
                     </button>
+                    <button id="send-hug-btn" type="button" class="w-full sm:w-auto px-7 py-4 rounded-2xl velvet-card text-warmCoral font-semibold border border-warmCoral/35 hover:border-warmCoral hover:bg-warmCoral/10 transition-transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                        <span>Send a Virtual Hug</span>
+                    </button>
                 </div>
 
-                <div class="max-w-lg mx-auto velvet-card rounded-2xl p-5 text-left">
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <!-- Live Synced Hearts, Hugs & Mood Dashboard -->
+                <div class="max-w-xl mx-auto velvet-card-glow rounded-3xl p-5 sm:p-6 text-left space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-amber-300"></span>
-                            <span id="sync-status" class="text-xs font-medium text-softCream/75">Connecting global sync...</span>
-                            <button id="refresh-sync-btn" type="button" class="ml-1 px-2 py-0.5 rounded-md text-[11px] bg-white/5 hover:bg-roseGlow/20 text-softCream/75 hover:text-softCream border border-white/10 transition-colors">
-                                Refresh
+                            <span id="sync-status" class="text-xs font-medium text-softCream/80">Connecting global sync...</span>
+                            <button id="refresh-sync-btn" type="button" class="ml-1 px-2.5 py-0.5 rounded-lg text-[11px] bg-white/5 hover:bg-roseGlow/20 text-softCream/80 hover:text-softCream border border-white/10 transition-colors">
+                                Sync Now
                             </button>
                         </div>
                         <div class="flex items-center gap-1.5 text-xs">
@@ -354,9 +431,10 @@
                             <button type="button" data-role="Me" class="role-toggle-btn px-2.5 py-1 rounded-lg font-semibold bg-white/5 text-softCream/75 hover:bg-white/10 transition-colors">Me</button>
                         </div>
                     </div>
-                    <div class="grid grid-cols-3 gap-2.5">
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                         <div class="rounded-xl bg-midnight/80 border border-roseGlow/20 p-3 text-center">
-                            <p class="text-[11px] uppercase tracking-wider text-warmCoral/85 mb-1">Total</p>
+                            <p class="text-[11px] uppercase tracking-wider text-warmCoral/85 mb-1">Total Hearts</p>
                             <p id="total-heart-counter" class="font-serif text-2xl sm:text-3xl font-bold text-softCream">0</p>
                         </div>
                         <div class="rounded-xl bg-midnight/80 border border-roseGlow/25 p-3 text-center">
@@ -367,84 +445,97 @@
                             <p class="text-[11px] uppercase tracking-wider text-softCream/65 mb-1">From Me</p>
                             <p id="me-heart-counter" class="font-serif text-2xl sm:text-3xl font-bold text-warmCoral">0</p>
                         </div>
+                        <div class="rounded-xl bg-midnight/80 border border-warmCoral/20 p-3 text-center">
+                            <p class="text-[11px] uppercase tracking-wider text-warmCoral/90 mb-1">Hugs Sent</p>
+                            <p id="hug-counter" class="font-serif text-2xl sm:text-3xl font-bold text-softCream">0</p>
+                        </div>
                     </div>
-                    <p id="last-heart-note" class="text-xs text-softCream/55 mt-3 text-center">Tap "Send a Heart" to send one right now ♥</p>
+
+                    <p id="last-heart-note" class="text-xs text-softCream/60 text-center">Tap "Send a Heart" or "Send a Virtual Hug" right now ♥</p>
+
+                    <!-- Live Mood Check-In (Synced Between Bella & Me) -->
+                    <div class="pt-4 border-t border-white/10">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <span class="text-[11px] uppercase tracking-widest text-warmCoral font-semibold">Right Now Mood Check-In</span>
+                            <span id="live-mood-badge" class="text-[11px] text-softCream/65">Tap how you feel right now ♥</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2" id="mood-pills">
+                            <button type="button" data-mood="Happy" class="mood-pill px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10 text-softCream/85 hover:border-roseGlow/50">Happy ✨</button>
+                            <button type="button" data-mood="Missing You" class="mood-pill px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10 text-softCream/85 hover:border-roseGlow/50">Missing You 💭</button>
+                            <button type="button" data-mood="Need a Hug" class="mood-pill px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10 text-softCream/85 hover:border-roseGlow/50">Need a Hug 🫂</button>
+                            <button type="button" data-mood="Sleepy" class="mood-pill px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10 text-softCream/85 hover:border-roseGlow/50">Sleepy 🌙</button>
+                            <button type="button" data-mood="Feeling Loved" class="mood-pill px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 border border-white/10 text-softCream/85 hover:border-roseGlow/50">Feeling Loved ♥</button>
+                        </div>
+                        <p id="mood-comfort-note" class="hidden mt-3 px-3.5 py-2.5 rounded-xl bg-roseGlow/10 border border-roseGlow/25 text-xs sm:text-sm text-softCream/90 font-serif italic"></p>
+                    </div>
                 </div>
             </div>
         </section>
 
+        <!-- Interactive Sealed Love Letter Section -->
         <section id="letter" class="py-20 sm:py-28 px-4 sm:px-6">
             <div class="max-w-3xl mx-auto reveal">
                 <div class="text-center mb-12">
                     <span class="text-xs uppercase tracking-[0.25em] text-warmCoral font-semibold">From My Heart</span>
                     <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2 text-softCream">A Letter for You</h2>
-                    <p class="text-softCream/65 mt-3 text-sm sm:text-base">Tap the sealed envelope below whenever you're ready to open it.</p>
+                    <p class="text-softCream/65 mt-3 text-sm sm:text-base">Tap the sealed envelope below to open it.</p>
                 </div>
 
-                <div class="envelope-wrapper flex flex-col items-center">
-                    <button id="envelope-btn" type="button" aria-expanded="false" class="group relative w-full max-w-md aspect-[16/10] rounded-2xl velvet-card border border-roseGlow/35 overflow-hidden hover:border-roseGlow/70 transition-colors focus:outline-none focus:ring-2 focus:ring-roseGlow">
-                        <div class="absolute inset-0 bg-gradient-to-br from-[#23142c] via-[#1a0f22] to-[#120a18]"></div>
+                <div class="envelope-wrapper max-w-md mx-auto mb-8">
+                    <button id="envelope-btn" type="button" aria-expanded="false" aria-controls="letter-panel" class="relative w-full h-56 sm:h-64 rounded-3xl velvet-card-glow border border-roseGlow/35 overflow-hidden cursor-pointer group focus:outline-none focus:ring-2 focus:ring-roseGlow transition-transform hover:-translate-y-1">
+                        <!-- Envelope flap -->
+                        <div class="envelope-flap absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-[#2f1738] to-[#21102a] border-b border-roseGlow/30 z-20 flex items-end justify-center pb-3" style="clip-path: polygon(0 0, 100% 0, 50% 100%);"></div>
 
-                        <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 250" preserveAspectRatio="none" aria-hidden="true">
-                            <polygon points="0,250 200,130 400,250" fill="rgba(255, 92, 138, 0.09)" stroke="rgba(255, 245, 247, 0.08)" stroke-width="1"/>
-                            <polygon points="0,0 185,125 0,250" fill="rgba(255, 255, 255, 0.02)"/>
-                            <polygon points="400,0 215,125 400,250" fill="rgba(255, 255, 255, 0.02)"/>
-                        </svg>
+                        <!-- Envelope inner shadow lines -->
+                        <div class="absolute inset-0 bg-gradient-to-tr from-[#180d22] via-transparent to-[#271330] opacity-80 pointer-events-none"></div>
 
-                        <div class="envelope-flap absolute top-0 left-0 right-0 h-1/2 z-10 pointer-events-none">
-                            <svg class="w-full h-full" viewBox="0 0 400 135" preserveAspectRatio="none" aria-hidden="true">
-                                <polygon points="0,0 400,0 200,130" fill="#271633" stroke="rgba(255, 92, 138, 0.3)" stroke-width="1.5"/>
+                        <!-- Wax Seal -->
+                        <div class="envelope-seal absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 w-16 h-16 rounded-full bg-gradient-to-br from-roseGlow to-warmCoral shadow-[0_0_28px_rgba(255,92,138,0.55)] flex items-center justify-center border-2 border-softCream/30 group-hover:scale-105 transition-transform">
+                            <svg class="w-7 h-7 text-softCream fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
                             </svg>
                         </div>
 
-                        <div class="envelope-seal absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center">
-                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br from-roseGlow to-[#c92a57] flex items-center justify-center group-hover:scale-105 transition-transform border-2 border-softCream/30 shadow-lg">
-                                <svg class="w-7 h-7 text-softCream fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                                </svg>
-                            </div>
-                        </div>
-
-                        <div class="absolute bottom-4 left-0 right-0 text-center z-20">
-                            <p class="font-serif italic text-lg sm:text-xl text-softCream">To: Bella</p>
-                            <p id="envelope-hint" class="text-xs text-roseGlow mt-0.5 tracking-wider uppercase">Click to Open</p>
+                        <!-- Bottom Label -->
+                        <div class="absolute bottom-5 left-0 right-0 z-10 text-center">
+                            <p class="font-serif italic text-lg text-softCream/90">To: Bella</p>
+                            <p id="envelope-hint" class="text-xs uppercase tracking-widest text-warmCoral mt-1">Click to Open</p>
                         </div>
                     </button>
-
-                    <div id="letter-panel" class="letter-panel w-full mt-6">
-                        <div class="velvet-card rounded-3xl p-6 sm:p-10 md:p-12 border border-roseGlow/30">
-                            <p class="font-serif italic text-2xl sm:text-3xl text-roseGlow mb-6">My Dearest Bella,</p>
-
-                            <div class="space-y-5 text-softCream/88 leading-relaxed text-base sm:text-lg font-light">
-                                <p>
-                                    I don't think you realize just how much lighter and brighter my entire world became the moment you walked into it. Every single day with you feels like a gift I never want to take for granted. Even on the quietest, most ordinary afternoons, just knowing you're in my life makes everything feel warmer, calmer, and infinitely more meaningful.
-                                </p>
-                                <p>
-                                    You have this effortless way of making people feel seen and cared for, and somehow I'm the lucky one who gets to experience that up close. I love the way your eyes light up when you talk about the things you care about, the sound of your laugh when something catches you off guard, and the gentle, genuine kindness you carry with you everywhere you go.
-                                </p>
-                                <p>
-                                    When life gets loud or overwhelming, you are my favorite place to land. Talking to you feels like exhaling after a long day. You inspire me to be a better, more patient, and more loving person simply by being who you are—never asking for perfection, just being completely, wonderfully yourself.
-                                </p>
-                                <p>
-                                    I built this little site because I wanted you to have something you can come back to whenever you need a reminder of how deeply you are cherished. Not just on big days or special occasions, but on random Tuesdays, late nights, and every single moment in between.
-                                </p>
-                                <p>
-                                    Thank you for being my favorite person, my best friend, and the best part of every day. I love you more than I could ever fit onto one screen.
-                                </p>
-                            </div>
-
-                            <div class="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                <div>
-                                    <p class="font-serif italic text-xl text-softCream">Forever yours,</p>
-                                    <p class="text-sm text-warmCoral mt-1">Always thinking of you ♥</p>
-                                </div>
-                                <button id="close-letter-btn" type="button" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-roseGlow/20 border border-white/15 hover:border-roseGlow/50 text-sm font-medium text-softCream transition-colors">
-                                    Re-fold Letter
-                                </button>
-                            </div>
-                        </div>
-                    </div>
                 </div>
+
+                <!-- Expanded Love Letter Panel -->
+                <article id="letter-panel" class="letter-panel velvet-card-glow rounded-3xl p-7 sm:p-11 border border-roseGlow/35">
+                    <div class="flex items-center justify-between gap-3 pb-5 mb-6 border-b border-white/10">
+                        <span class="font-serif italic text-xl sm:text-2xl text-warmCoral">My Dearest Bella,</span>
+                        <span class="text-xs uppercase tracking-widest text-softCream/50">Always Yours</span>
+                    </div>
+
+                    <div class="space-y-5 text-softCream/88 leading-relaxed text-base sm:text-lg font-light">
+                        <p>
+                            I don't think you realize just how much brighter you make my entire world simply by being in it. From the smallest ordinary afternoons to our biggest laughs together, everything feels warmer, lighter, and more meaningful when I'm sharing it with you.
+                        </p>
+                        <p>
+                            I love the way your eyes light up when you talk about the things you care about, the genuine kindness you carry in your heart, and the way your laugh can pull me out of any bad mood in an instant. Being with you feels both exciting and completely peaceful—like finally arriving home.
+                        </p>
+                        <p>
+                            I made this little place on the internet so that on any day—whether you're smiling, tired, missing me, or just needing a reminder—you can come here and know for certain how deeply you are cherished, appreciated, and loved.
+                        </p>
+                        <p>
+                            Thank you for being my favorite person, my best friend, and the best part of every single day. No matter what tomorrow brings, I'm choosing you—always and forever.
+                        </p>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <p class="font-serif italic text-xl text-roseGlow">Forever yours,</p>
+                            <p class="text-sm text-softCream/75 mt-0.5">The luckiest person in the world ♥</p>
+                        </div>
+                        <button id="close-letter-btn" type="button" class="self-start sm:self-auto px-5 py-2.5 rounded-xl bg-white/5 hover:bg-roseGlow/15 border border-white/15 hover:border-roseGlow/45 text-xs sm:text-sm font-semibold text-softCream transition-colors">
+                            Re-fold Letter
+                        </button>
+                    </div>
+                </article>
             </div>
         </section>
 
@@ -578,6 +669,42 @@
             </div>
         </section>
 
+        <!-- Shared Wish Upon a Star Constellation -->
+        <section id="wishes" class="py-20 sm:py-28 px-4 sm:px-6">
+            <div class="max-w-5xl mx-auto reveal">
+                <div class="text-center mb-10">
+                    <span class="text-xs uppercase tracking-[0.25em] text-warmCoral font-semibold">Our Night Sky</span>
+                    <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2 text-softCream">Wish Upon a Star</h2>
+                    <p class="text-softCream/65 mt-3 text-sm sm:text-base max-w-2xl mx-auto">
+                        Send a wish, a future date dream, or a sweet thought into our shared sky—every wish launches a shooting star and stays glowing for both of us to see.
+                    </p>
+                </div>
+
+                <div class="velvet-card-glow rounded-3xl p-6 sm:p-8 border border-roseGlow/30">
+                    <form id="wish-form" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-7">
+                        <input
+                            id="wish-input"
+                            type="text"
+                            maxlength="160"
+                            placeholder="Write a wish or future adventure for us..."
+                            autocomplete="off"
+                            class="min-w-0 flex-1 px-4 py-3.5 rounded-2xl bg-midnight/90 border border-white/15 focus:border-roseGlow focus:outline-none text-sm sm:text-base text-softCream placeholder-softCream/40"
+                        />
+                        <button
+                            type="submit"
+                            class="shrink-0 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold text-sm sm:text-base hover:opacity-95 transition-opacity"
+                        >
+                            Launch Wish ✨
+                        </button>
+                    </form>
+
+                    <div id="wishes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Populated dynamically with glowing shared wishes -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Private Two-Way Messaging Section for Bella & Me -->
         <section id="messages" class="py-20 sm:py-28 px-4 sm:px-6">
             <div class="max-w-3xl mx-auto reveal">
@@ -599,78 +726,79 @@
                                 <p id="chat-sync-label" class="text-xs text-softCream/60">Connecting live chat...</p>
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 text-xs">
-                            <span class="text-softCream/60">Sending as:</span>
-                            <button type="button" data-role="Bella" class="role-toggle-btn px-3 py-1.5 rounded-xl font-semibold bg-roseGlow text-softCream transition-colors">Bella</button>
-                            <button type="button" data-role="Me" class="role-toggle-btn px-3 py-1.5 rounded-xl font-semibold bg-white/5 text-softCream/75 hover:bg-white/10 transition-colors">Me</button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="chat-mood-pill" class="hidden px-2.5 py-1 rounded-full text-[11px] font-medium bg-roseGlow/15 border border-roseGlow/30 text-warmCoral"></span>
+                            <div class="flex items-center gap-1.5 text-xs">
+                                <span class="text-softCream/60">Sending as:</span>
+                                <button type="button" data-role="Bella" class="role-toggle-btn px-3 py-1.5 rounded-xl font-semibold bg-roseGlow text-softCream transition-colors">Bella</button>
+                                <button type="button" data-role="Me" class="role-toggle-btn px-3 py-1.5 rounded-xl font-semibold bg-white/5 text-softCream/75 hover:bg-white/10 transition-colors">Me</button>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Message Feed -->
-                    <div id="messages-feed" class="h-80 sm:h-96 overflow-y-auto p-5 space-y-3 bg-midnight/40">
-                        <div class="text-center py-12 text-softCream/50 text-sm">
-                            No messages yet — send the very first note below ♥
-                        </div>
+                    <!-- Messages Feed -->
+                    <div id="messages-feed" class="h-80 sm:h-96 overflow-y-auto p-5 space-y-3.5 bg-midnight/45">
+                        <div class="text-center py-12 text-softCream/50 text-sm">Loading messages...</div>
                     </div>
 
                     <!-- Quick Sweet Replies -->
-                    <div class="px-5 pt-3 pb-2 border-t border-white/10 bg-velvet/70 flex flex-wrap gap-2">
-                        <button type="button" data-quick-msg="I love you so much ♥" class="quick-msg-btn px-3 py-1.5 rounded-full text-xs bg-roseGlow/15 hover:bg-roseGlow/25 text-warmCoral border border-roseGlow/30 transition-colors">I love you so much ♥</button>
-                        <button type="button" data-quick-msg="Thinking about you right now" class="quick-msg-btn px-3 py-1.5 rounded-full text-xs bg-white/5 hover:bg-roseGlow/15 text-softCream/80 border border-white/10 transition-colors">Thinking about you</button>
-                        <button type="button" data-quick-msg="I miss you!" class="quick-msg-btn px-3 py-1.5 rounded-full text-xs bg-white/5 hover:bg-roseGlow/15 text-softCream/80 border border-white/10 transition-colors">I miss you!</button>
-                        <button type="button" data-quick-msg="Hope you're smiling today ♥" class="quick-msg-btn px-3 py-1.5 rounded-full text-xs bg-white/5 hover:bg-roseGlow/15 text-softCream/80 border border-white/10 transition-colors">Hope you're smiling ♥</button>
+                    <div class="px-5 pt-3.5 pb-2 border-t border-white/10 bg-midnight/65 flex flex-wrap gap-2">
+                        <button type="button" data-quick-msg="I love you so much ♥" class="quick-msg-btn px-3 py-1.5 rounded-xl text-xs bg-white/5 hover:bg-roseGlow/20 border border-white/10 hover:border-roseGlow/40 text-softCream/85 transition-colors">I love you so much ♥</button>
+                        <button type="button" data-quick-msg="I miss you right now 💭" class="quick-msg-btn px-3 py-1.5 rounded-xl text-xs bg-white/5 hover:bg-roseGlow/20 border border-white/10 hover:border-roseGlow/40 text-softCream/85 transition-colors">I miss you 💭</button>
+                        <button type="button" data-quick-msg="Thinking of you! ✨" class="quick-msg-btn px-3 py-1.5 rounded-xl text-xs bg-white/5 hover:bg-roseGlow/20 border border-white/10 hover:border-roseGlow/40 text-softCream/85 transition-colors">Thinking of you ✨</button>
+                        <button type="button" data-quick-msg="Sending you a huge hug 🫂" class="quick-msg-btn px-3 py-1.5 rounded-xl text-xs bg-white/5 hover:bg-roseGlow/20 border border-white/10 hover:border-roseGlow/40 text-softCream/85 transition-colors">Sending a huge hug 🫂</button>
                     </div>
 
                     <!-- Message Input Form -->
-                    <form id="message-form" class="p-4 sm:p-5 bg-velvet/90 flex items-center gap-2.5 sm:gap-3">
+                    <form id="message-form" class="p-4 sm:p-5 bg-midnight/75 flex items-center gap-2.5">
                         <input
                             id="message-input"
                             type="text"
-                            maxlength="400"
-                            placeholder="Write a sweet message..."
+                            maxlength="320"
+                            placeholder="Write a sweet message as Bella..."
                             autocomplete="off"
-                            class="min-w-0 flex-1 px-4 py-3 rounded-2xl bg-midnight/90 border border-white/15 focus:border-roseGlow focus:outline-none text-sm sm:text-base text-softCream placeholder-softCream/40"
+                            class="min-w-0 flex-1 px-4 py-3 rounded-2xl bg-velvet border border-white/15 focus:border-roseGlow focus:outline-none text-sm sm:text-base text-softCream placeholder-softCream/40"
                         />
                         <button
-                            id="send-message-btn"
                             type="submit"
                             class="shrink-0 px-5 sm:px-6 py-3 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold text-sm sm:text-base hover:opacity-95 transition-opacity"
                         >
-                            Send
+                            Send ♥
                         </button>
                     </form>
 
-                    <!-- Connection / User ID Info -->
-                    <div class="px-5 py-3 bg-midnight/80 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-softCream/50">
-                        <span id="chat-helper-note">Global live chat &amp; hearts sync automatically between both of you.</span>
+                    <!-- Helper Footer -->
+                    <div class="px-5 py-3 border-t border-white/10 bg-midnight/85 flex flex-wrap items-center justify-between gap-2 text-[11px] text-softCream/55">
+                        <span id="chat-helper-note">Connected globally — hearts, hugs, moods, wishes &amp; chat sync live ♥</span>
                         <div class="flex items-center gap-2">
-                            <button id="copy-me-link-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-roseGlow/20 text-softCream/75 hover:text-softCream border border-white/10 transition-colors">
+                            <span id="user-id-display" class="hidden sm:inline font-mono text-[10px] text-softCream/40"></span>
+                            <button id="copy-me-link-btn" type="button" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-roseGlow/20 border border-white/10 text-softCream/80 hover:text-softCream transition-colors">
                                 Copy My Link (?me=1)
                             </button>
-                            <span id="user-id-display" class="font-mono"></span>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
+        <!-- Why I Love You: 6 Flip Cards + 35-Reason Generator -->
         <section id="reasons" class="py-20 sm:py-28 px-4 sm:px-6">
             <div class="max-w-6xl mx-auto">
                 <div class="text-center mb-14 reveal">
-                    <span class="text-xs uppercase tracking-[0.25em] text-warmCoral font-semibold">Every Little Detail</span>
+                    <span class="text-xs uppercase tracking-[0.25em] text-warmCoral font-semibold">Endless Reasons</span>
                     <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2 text-softCream">Why I Love You</h2>
                     <p class="text-softCream/65 mt-3 text-sm sm:text-base max-w-xl mx-auto">
-                        Tap any card to flip it over and read a few of my favorite things about you.
+                        Tap any card below to flip it over and read what I adore about you.
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16 reveal">
-                    <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about your smile">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-14 reveal">
+                    <div class="flip-card" tabindex="0" role="button" aria-label="Flip card about your smile">
                         <div class="flip-card-inner">
                             <div class="flip-card-front velvet-card p-7 flex flex-col items-center justify-center text-center hover:border-roseGlow/50 transition-colors">
                                 <div class="w-14 h-14 rounded-2xl bg-roseGlow/15 flex items-center justify-center mb-5 text-roseGlow">
                                     <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M12 8a4 4 0 100 8 4 4 0 000-8z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                     </svg>
                                 </div>
                                 <h3 class="font-serif text-2xl font-semibold text-softCream mb-2">Your Smile</h3>
@@ -679,13 +807,13 @@
                             <div class="flip-card-back velvet-card p-7 flex flex-col justify-center text-center border-roseGlow/55 bg-gradient-to-br from-[#2a152a] to-[#180f1e]">
                                 <h4 class="font-serif text-xl text-roseGlow mb-3">Your Smile</h4>
                                 <p class="text-sm sm:text-base text-softCream/90 leading-relaxed font-light">
-                                    The second you smile, it feels like the whole room warms up. It's genuinely my favorite sight in the world, and it can turn my entire day around in half a second.
+                                    The second you smile, the whole room gets brighter. It is genuinely my favorite sight in the world and can fix even my heaviest days instantly.
                                 </p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about your laugh">
+                    <div class="flip-card" tabindex="0" role="button" aria-label="Flip card about your laugh">
                         <div class="flip-card-inner">
                             <div class="flip-card-front velvet-card p-7 flex flex-col items-center justify-center text-center hover:border-warmCoral/50 transition-colors">
                                 <div class="w-14 h-14 rounded-2xl bg-warmCoral/15 flex items-center justify-center mb-5 text-warmCoral">
@@ -705,7 +833,7 @@
                         </div>
                     </div>
 
-                    <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about your kindness">
+                    <div class="flip-card" tabindex="0" role="button" aria-label="Flip card about your kindness">
                         <div class="flip-card-inner">
                             <div class="flip-card-front velvet-card p-7 flex flex-col items-center justify-center text-center hover:border-roseGlow/50 transition-colors">
                                 <div class="w-14 h-14 rounded-2xl bg-roseGlow/15 flex items-center justify-center mb-5 text-roseGlow">
@@ -725,7 +853,7 @@
                         </div>
                     </div>
 
-                    <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about talking to you">
+                    <div class="flip-card" tabindex="0" role="button" aria-label="Flip card about talking to you">
                         <div class="flip-card-inner">
                             <div class="flip-card-front velvet-card p-7 flex flex-col items-center justify-center text-center hover:border-warmCoral/50 transition-colors">
                                 <div class="w-14 h-14 rounded-2xl bg-warmCoral/15 flex items-center justify-center mb-5 text-warmCoral">
@@ -745,7 +873,7 @@
                         </div>
                     </div>
 
-                    <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about ordinary days">
+                    <div class="flip-card" tabindex="0" role="button" aria-label="Flip card about ordinary days">
                         <div class="flip-card-inner">
                             <div class="flip-card-front velvet-card p-7 flex flex-col items-center justify-center text-center hover:border-roseGlow/50 transition-colors">
                                 <div class="w-14 h-14 rounded-2xl bg-roseGlow/15 flex items-center justify-center mb-5 text-roseGlow">
@@ -765,7 +893,7 @@
                         </div>
                     </div>
 
-                    <div class="flip-card h-72" tabindex="0" role="button" aria-label="Flip card about just being yourself">
+                    <div class="flip-card" tabindex="0" role="button" aria-label="Flip card about just being yourself">
                         <div class="flip-card-inner">
                             <div class="flip-card-front velvet-card p-7 flex flex-col items-center justify-center text-center hover:border-warmCoral/50 transition-colors">
                                 <div class="w-14 h-14 rounded-2xl bg-warmCoral/15 flex items-center justify-center mb-5 text-warmCoral">
@@ -786,48 +914,54 @@
                     </div>
                 </div>
 
-                <div class="max-w-3xl mx-auto velvet-card rounded-3xl p-7 sm:p-10 text-center reveal">
+                <div class="max-w-3xl mx-auto velvet-card-glow rounded-3xl p-7 sm:p-10 text-center reveal">
                     <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-roseGlow/15 text-roseGlow text-xs font-semibold tracking-wider uppercase mb-5">
-                        <span id="reason-counter">Reason 1 of 25</span>
+                        <span id="reason-counter">Reason 1 of 35</span>
                     </div>
 
                     <div class="min-h-[92px] flex items-center justify-center mb-7">
                         <p id="reason-text" class="font-serif italic text-xl sm:text-2xl text-softCream leading-relaxed transition-opacity duration-200"></p>
                     </div>
 
-                    <button id="next-reason-btn" type="button" class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold transition-transform hover:-translate-y-0.5 active:translate-y-0">
-                        Show Me Another Reason
-                    </button>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <button id="next-reason-btn" type="button" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold transition-transform hover:-translate-y-0.5 active:translate-y-0">
+                            Show Me Another Reason
+                        </button>
+                        <button id="share-reason-btn" type="button" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white/5 hover:bg-roseGlow/15 border border-white/15 hover:border-roseGlow/45 text-softCream/90 text-sm font-semibold transition-colors">
+                            Send This Reason to Chat ♥
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
 
+        <!-- Official Overflowing Love Meter -->
         <section id="meter" class="py-20 sm:py-28 px-4 sm:px-6">
             <div class="max-w-3xl mx-auto reveal">
-                <div id="meter-card" class="velvet-card rounded-3xl p-7 sm:p-12 text-center">
+                <div id="meter-card" class="velvet-card-glow rounded-3xl p-7 sm:p-12 text-center">
                     <span class="text-xs uppercase tracking-[0.25em] text-warmCoral font-semibold">Official Scientific Measurement</span>
                     <h2 class="font-serif text-3xl sm:text-5xl font-bold mt-2 mb-3 text-softCream">How Much I Love You</h2>
                     <p class="text-softCream/65 text-sm sm:text-base mb-8">
                         Keep clicking the button below to measure it accurately.
                     </p>
 
-                    <div id="meter-percent" class="font-serif text-5xl sm:text-7xl font-bold gradient-text mb-4">
+                    <div id="meter-percent" class="font-serif text-5xl sm:text-7xl font-bold gradient-text mb-5">
                         0%
                     </div>
 
-                    <div class="w-full h-6 rounded-full bg-white/10 overflow-hidden p-1 mb-5 border border-white/10">
-                        <div id="meter-bar" class="h-full rounded-full bg-gradient-to-r from-roseGlow to-warmCoral origin-left transition-transform duration-300" style="transform: scaleX(0);"></div>
+                    <div class="w-full h-4 rounded-full bg-white/10 overflow-hidden mb-5 border border-roseGlow/20">
+                        <div id="meter-bar" class="h-full w-full rounded-full bg-gradient-to-r from-roseGlow via-warmCoral to-pink-200 origin-left transition-transform duration-500" style="transform: scaleX(0);"></div>
                     </div>
 
-                    <p id="meter-status" class="text-base sm:text-lg text-softCream/85 min-h-[3.5rem] flex items-center justify-center font-medium mb-8">
+                    <p id="meter-status" class="text-sm sm:text-base text-softCream/80 min-h-[2.75rem] flex items-center justify-center mb-7">
                         Ready when you are, Bella. Tap below to start measuring!
                     </p>
 
-                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
                         <button id="measure-btn" type="button" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-roseGlow to-warmCoral text-softCream font-semibold transition-transform hover:-translate-y-0.5 active:translate-y-0">
                             Measure My Love
                         </button>
-                        <button id="reset-meter-btn" type="button" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-softCream/85 text-sm font-medium transition-colors">
+                        <button id="reset-meter-btn" type="button" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/5 hover:bg-roseGlow/15 border border-white/15 hover:border-roseGlow/45 text-softCream/85 text-sm font-semibold transition-colors">
                             Reset Meter
                         </button>
                     </div>
@@ -845,77 +979,101 @@
                     </p>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 reveal">
-                    <button type="button" data-open-when="miss" class="open-when-btn group text-left velvet-card rounded-2xl p-6 sm:p-7 hover:border-roseGlow/60 transition-transform hover:-translate-y-1">
-                        <div class="flex items-center justify-between mb-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 reveal">
+                    <button type="button" data-open-when="miss" class="open-when-btn group text-left velvet-card rounded-2xl p-6 hover:border-roseGlow/60 transition-transform hover:-translate-y-1">
+                        <div class="flex items-center justify-between mb-4">
                             <span class="w-11 h-11 rounded-xl bg-roseGlow/15 text-roseGlow flex items-center justify-center">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
                                 </svg>
                             </span>
-                            <span class="text-xs font-medium text-roseGlow/85 uppercase tracking-wider">Open Note</span>
+                            <span class="text-xs font-medium text-roseGlow/85 uppercase tracking-wider">Open</span>
                         </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you miss me</h3>
+                        <h3 class="font-serif text-xl text-softCream leading-snug">Open when you miss me</h3>
                     </button>
 
-                    <button type="button" data-open-when="hard" class="open-when-btn group text-left velvet-card rounded-2xl p-6 sm:p-7 hover:border-warmCoral/60 transition-transform hover:-translate-y-1">
-                        <div class="flex items-center justify-between mb-5">
+                    <button type="button" data-open-when="hard" class="open-when-btn group text-left velvet-card rounded-2xl p-6 hover:border-warmCoral/60 transition-transform hover:-translate-y-1">
+                        <div class="flex items-center justify-between mb-4">
                             <span class="w-11 h-11 rounded-xl bg-warmCoral/15 text-warmCoral flex items-center justify-center">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                                 </svg>
                             </span>
-                            <span class="text-xs font-medium text-warmCoral/85 uppercase tracking-wider">Open Note</span>
+                            <span class="text-xs font-medium text-warmCoral/85 uppercase tracking-wider">Open</span>
                         </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you had a hard day</h3>
+                        <h3 class="font-serif text-xl text-softCream leading-snug">Open when you had a hard day</h3>
                     </button>
 
-                    <button type="button" data-open-when="sleep" class="open-when-btn group text-left velvet-card rounded-2xl p-6 sm:p-7 hover:border-roseGlow/60 transition-transform hover:-translate-y-1">
-                        <div class="flex items-center justify-between mb-5">
+                    <button type="button" data-open-when="sleep" class="open-when-btn group text-left velvet-card rounded-2xl p-6 hover:border-roseGlow/60 transition-transform hover:-translate-y-1">
+                        <div class="flex items-center justify-between mb-4">
                             <span class="w-11 h-11 rounded-xl bg-roseGlow/15 text-roseGlow flex items-center justify-center">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
                                 </svg>
                             </span>
-                            <span class="text-xs font-medium text-roseGlow/85 uppercase tracking-wider">Open Note</span>
+                            <span class="text-xs font-medium text-roseGlow/85 uppercase tracking-wider">Open</span>
                         </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you can't sleep</h3>
+                        <h3 class="font-serif text-xl text-softCream leading-snug">Open when you can't sleep</h3>
                     </button>
 
-                    <button type="button" data-open-when="smile" class="open-when-btn group text-left velvet-card rounded-2xl p-6 sm:p-7 hover:border-warmCoral/60 transition-transform hover:-translate-y-1">
-                        <div class="flex items-center justify-between mb-5">
+                    <button type="button" data-open-when="smile" class="open-when-btn group text-left velvet-card rounded-2xl p-6 hover:border-warmCoral/60 transition-transform hover:-translate-y-1">
+                        <div class="flex items-center justify-between mb-4">
                             <span class="w-11 h-11 rounded-xl bg-warmCoral/15 text-warmCoral flex items-center justify-center">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
                             </span>
-                            <span class="text-xs font-medium text-warmCoral/85 uppercase tracking-wider">Open Note</span>
+                            <span class="text-xs font-medium text-warmCoral/85 uppercase tracking-wider">Open</span>
                         </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you need a smile</h3>
+                        <h3 class="font-serif text-xl text-softCream leading-snug">Open when you need a smile</h3>
                     </button>
 
-                    <button type="button" data-open-when="doubt" class="open-when-btn group text-left velvet-card rounded-2xl p-6 sm:p-7 hover:border-roseGlow/60 transition-transform hover:-translate-y-1">
-                        <div class="flex items-center justify-between mb-5">
+                    <button type="button" data-open-when="doubt" class="open-when-btn group text-left velvet-card rounded-2xl p-6 hover:border-roseGlow/60 transition-transform hover:-translate-y-1">
+                        <div class="flex items-center justify-between mb-4">
                             <span class="w-11 h-11 rounded-xl bg-roseGlow/15 text-roseGlow flex items-center justify-center">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
                                 </svg>
                             </span>
-                            <span class="text-xs font-medium text-roseGlow/85 uppercase tracking-wider">Open Note</span>
+                            <span class="text-xs font-medium text-roseGlow/85 uppercase tracking-wider">Open</span>
                         </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you doubt yourself</h3>
+                        <h3 class="font-serif text-xl text-softCream leading-snug">Open when you doubt yourself</h3>
                     </button>
 
-                    <button type="button" data-open-when="happy" class="open-when-btn group text-left velvet-card rounded-2xl p-6 sm:p-7 hover:border-warmCoral/60 transition-transform hover:-translate-y-1">
-                        <div class="flex items-center justify-between mb-5">
+                    <button type="button" data-open-when="happy" class="open-when-btn group text-left velvet-card rounded-2xl p-6 hover:border-warmCoral/60 transition-transform hover:-translate-y-1">
+                        <div class="flex items-center justify-between mb-4">
                             <span class="w-11 h-11 rounded-xl bg-warmCoral/15 text-warmCoral flex items-center justify-center">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364-6.364l-1.414 1.414M7.05 16.95l-1.414 1.414m12.728 0l-1.414-1.414M7.05 7.05L5.636 5.636M12 8a4 4 0 100 8 4 4 0 000-8z"/>
                                 </svg>
                             </span>
-                            <span class="text-xs font-medium text-warmCoral/85 uppercase tracking-wider">Open Note</span>
+                            <span class="text-xs font-medium text-warmCoral/85 uppercase tracking-wider">Open</span>
                         </div>
-                        <h3 class="font-serif text-xl sm:text-2xl text-softCream leading-snug">Open when you're happy</h3>
+                        <h3 class="font-serif text-xl text-softCream leading-snug">Open when you're happy</h3>
+                    </button>
+
+                    <button type="button" data-open-when="stressed" class="open-when-btn group text-left velvet-card rounded-2xl p-6 hover:border-roseGlow/60 transition-transform hover:-translate-y-1">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-11 h-11 rounded-xl bg-roseGlow/15 text-roseGlow flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+                                </svg>
+                            </span>
+                            <span class="text-xs font-medium text-roseGlow/85 uppercase tracking-wider">Open</span>
+                        </div>
+                        <h3 class="font-serif text-xl text-softCream leading-snug">Open when you feel overwhelmed</h3>
+                    </button>
+
+                    <button type="button" data-open-when="future" class="open-when-btn group text-left velvet-card rounded-2xl p-6 hover:border-warmCoral/60 transition-transform hover:-translate-y-1">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="w-11 h-11 rounded-xl bg-warmCoral/15 text-warmCoral flex items-center justify-center">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                                </svg>
+                            </span>
+                            <span class="text-xs font-medium text-warmCoral/85 uppercase tracking-wider">Open</span>
+                        </div>
+                        <h3 class="font-serif text-xl text-softCream leading-snug">Open when you think of our future</h3>
                     </button>
                 </div>
             </div>
@@ -1036,31 +1194,34 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, addDoc, collection, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
         // =========================================================================
-        // 1. CONFIGURATION & APPLICATION STATE
+        // 1. BULLETPROOF CONFIGURATION & APPLICATION STATE
+        //    Firebase is loaded dynamically ONLY if configured so the site ALWAYS
+        //    runs 100% of the time—even if a CDN is blocked or offline.
         // =========================================================================
 
-        // Optional: Paste a Firebase web app config here for long-term history on GitHub Pages.
-        // When null, the site automatically uses the free zero-config Global Live Relay.
         const GITHUB_FIREBASE_CONFIG = null;
 
-        // Shared global channel for live hearts, messages, and daily coupon claims
+        // Shared global channel for live hearts, hugs, moods, wishes, coupons, and chat
         const GLOBAL_LIVE_CHANNEL = 'for-bella-fluffytigerclaw-83924b';
         const NTFY_BASE_URL = `https://ntfy.sh/${GLOBAL_LIVE_CHANNEL}`;
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'for-bella-github';
         let db = null;
         let auth = null;
+        let fbFns = null;
         let currentUser = null;
         let syncMode = 'relay'; // 'firestore' | 'relay'
         let liveEventSource = null;
         let relayPollIntervalId = null;
+        let sseReconnectTimer = null;
+        let sseReconnectDelay = 2500;
         let hasBooted = false;
         const seenEventIds = new Set();
+
+        // Outbound retry queue for 100% reliable delivery when mobile connections flicker
+        const relayOutbox = [];
+        let isFlushingOutbox = false;
 
         // Batch rapid heart taps to avoid rate-limiting while updating UI instantly
         let pendingHeartBatch = { Bella: 0, Me: 0 };
@@ -1073,8 +1234,69 @@
             : 'Bella';
 
         // In-memory synced state
-        const heartState = { total: 0, bella: 0, me: 0, lastSender: '' };
+        const heartState = { total: 0, bella: 0, me: 0, hugs: 0, lastSender: '' };
         let messagesList = [];
+        const moodState = { sender: '', mood: '', updatedAt: 0 };
+        const DEFAULT_WISHES = [
+            { id: 'seed-1', sender: 'Me', text: 'Watch the sunset together somewhere quiet with warm blankets and good music.', createdAt: 1 },
+            { id: 'seed-2', sender: 'Me', text: 'Have a lazy Sunday morning making pancakes and laughing in the kitchen.', createdAt: 2 },
+            { id: 'seed-3', sender: 'Me', text: 'Go on a spontaneous road trip with our favorite playlist turned all the way up.', createdAt: 3 }
+        ];
+        let wishesList = [...DEFAULT_WISHES];
+
+        const MOOD_COMFORTS = {
+            'Happy': "Seeing you happy is my favorite thing in the entire universe, Bella—hold onto this glow! ✨",
+            'Missing You': "I'm missing you right back, probably even more. Close your eyes and feel this big warm hug from me ♥",
+            'Need a Hug': "Sending you the tightest, longest, safest hug right through this screen. I've got you, Bella 🫂",
+            'Sleepy': "Rest your eyes, sweet girl. Put everything down for a bit—you deserve all the cozy rest in the world 🌙",
+            'Feeling Loved': "Good—because you are loved beyond measure every single minute of every single day ♥"
+        };
+
+        // =========================================================================
+        // 1B. ZERO-DEPENDENCY ROMANTIC CHIMES (PURE WEB AUDIO API)
+        // =========================================================================
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function playChime(kind = 'heart') {
+            if (!soundEnabled) return;
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+
+                const now = audioCtx.currentTime;
+                const chords = {
+                    heart: [523.25, 659.25],          // C5, E5
+                    hug: [392.00, 493.88, 587.33],    // G4, B4, D5
+                    open: [440.00, 554.37, 659.25],   // A4, C#5, E5
+                    wish: [587.33, 739.99, 880.00, 1174.66], // D5 sparkle arpeggio
+                    celebrate: [523.25, 659.25, 783.99, 1046.50]
+                };
+                const notes = chords[kind] || chords.heart;
+
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+
+                    gain.gain.setValueAtTime(0.0001, now + idx * 0.065);
+                    gain.gain.exponentialRampToValueAtTime(0.045, now + idx * 0.065 + 0.025);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.065 + 0.48);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + idx * 0.065);
+                    osc.stop(now + idx * 0.065 + 0.52);
+                });
+            } catch (e) {
+                // Gracefully ignore audio errors if blocked by browser policy
+            }
+        }
 
         // =========================================================================
         // 2. EVERY DAY OF THE WEEK DATA FOR BELLA (SUNDAY = 0 ... SATURDAY = 6)
@@ -1322,7 +1544,7 @@
         const dailyChecklistState = {}; // { dayIndex: Set<itemIndex> }
 
         // =========================================================================
-        // 3. LIGHTWEIGHT CANVAS BACKGROUND (STARFIELD + FLOATING HEARTS)
+        // 3. LIGHTWEIGHT CANVAS BACKGROUND (STARFIELD + FLOATING HEARTS + SHOOTING STARS)
         // =========================================================================
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas ? canvas.getContext('2d', { alpha: true }) : null;
@@ -1334,7 +1556,9 @@
         const stars = [];
         const ambientHearts = [];
         const burstParticles = [];
-        const MAX_BURST_PARTICLES = 24;
+        const shootingStars = [];
+        const MAX_BURST_PARTICLES = 28;
+        let lastShootingStarTime = Date.now();
 
         function resizeCanvas() {
             if (!canvas) return;
@@ -1348,12 +1572,12 @@
             stars.length = 0;
             ambientHearts.length = 0;
 
-            for (let i = 0; i < 40; i++) {
+            for (let i = 0; i < 48; i++) {
                 stars.push({
                     x: Math.random() * width,
                     y: Math.random() * height,
-                    r: Math.random() * 1.4 + 0.5,
-                    alpha: Math.random() * 0.6 + 0.2,
+                    r: Math.random() * 1.5 + 0.45,
+                    alpha: Math.random() * 0.65 + 0.2,
                     speed: Math.random() * 0.012 + 0.004,
                     phase: Math.random() * Math.PI * 2
                 });
@@ -1369,6 +1593,29 @@
                     color: i % 2 === 0 ? '#ff5c8a' : '#ff8fa3'
                 });
             }
+        }
+
+        function launchShootingStar() {
+            if (calmMode || !ctx || shootingStars.length >= 3) return;
+            const startX = Math.random() * width * 0.75 + width * 0.15;
+            const startY = Math.random() * height * 0.35 + 20;
+            shootingStars.push({
+                x: startX,
+                y: startY,
+                vx: -(Math.random() * 6 + 7),
+                vy: Math.random() * 2.5 + 2.2,
+                length: Math.random() * 65 + 75,
+                alpha: 1,
+                decay: 0.016
+            });
+        }
+
+        function triggerHugRipple() {
+            if (calmMode) return;
+            const ring = document.createElement('div');
+            ring.className = 'hug-ripple-ring';
+            document.body.appendChild(ring);
+            setTimeout(() => ring.remove(), 1200);
         }
 
         function drawHeartShape(c, x, y, size, color, alpha) {
@@ -1428,6 +1675,13 @@
 
             ctx.clearRect(0, 0, width, height);
 
+            // Occasional gentle shooting star every ~11 seconds
+            const now = Date.now();
+            if (now - lastShootingStarTime > 11000) {
+                lastShootingStarTime = now;
+                launchShootingStar();
+            }
+
             for (let i = 0; i < stars.length; i++) {
                 const s = stars[i];
                 s.phase += s.speed;
@@ -1436,6 +1690,29 @@
                 ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
                 ctx.fillStyle = `rgba(255, 245, 247, ${a})`;
                 ctx.fill();
+            }
+
+            for (let i = shootingStars.length - 1; i >= 0; i--) {
+                const st = shootingStars[i];
+                st.x += st.vx;
+                st.y += st.vy;
+                st.alpha -= st.decay;
+                if (st.alpha <= 0) {
+                    shootingStars.splice(i, 1);
+                    continue;
+                }
+                const tailX = st.x - st.vx * (st.length / 10);
+                const tailY = st.y - st.vy * (st.length / 10);
+                const grad = ctx.createLinearGradient(st.x, st.y, tailX, tailY);
+                grad.addColorStop(0, `rgba(255, 245, 247, ${st.alpha})`);
+                grad.addColorStop(0.5, `rgba(255, 143, 163, ${st.alpha * 0.6})`);
+                grad.addColorStop(1, 'rgba(255, 92, 138, 0)');
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(st.x, st.y);
+                ctx.lineTo(tailX, tailY);
+                ctx.stroke();
             }
 
             for (let i = 0; i < ambientHearts.length; i++) {
@@ -1532,17 +1809,54 @@
             calmMode = !calmMode;
             document.body.classList.toggle('calm-mode', calmMode);
             calmModeBtn.setAttribute('aria-pressed', String(calmMode));
-            calmModeBtn.textContent = calmMode ? 'Calm Mode: On' : 'Calm Mode: Off';
+            calmModeBtn.textContent = calmMode ? 'Calm: On' : 'Calm: Off';
             if (calmMode) {
                 stopAnimation();
                 burstParticles.length = 0;
+                shootingStars.length = 0;
                 drawStaticFrame();
             } else {
                 startAnimation();
             }
         });
 
-        // Mobile Navigation Menu
+        // Soft Chimes Sound Toggle
+        const soundToggleBtn = document.getElementById('sound-toggle-btn');
+        soundToggleBtn?.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggleBtn.setAttribute('aria-pressed', String(soundEnabled));
+            soundToggleBtn.textContent = soundEnabled ? 'Chimes: On' : 'Chimes: Off';
+            if (soundEnabled) playChime('heart');
+        });
+
+        // Dynamic Time-of-Day Personalized Greeting in Hero
+        const heroGreetingPillEl = document.getElementById('hero-greeting-pill');
+        function updateHeroGreeting() {
+            if (!heroGreetingPillEl) return;
+            const hr = new Date().getHours();
+            if (hr >= 5 && hr < 12) {
+                heroGreetingPillEl.textContent = 'Good Morning, Bella • You are my favorite start to every day';
+            } else if (hr >= 12 && hr < 17) {
+                heroGreetingPillEl.textContent = 'Good Afternoon, Bella • Hope your day is smiling back at you';
+            } else if (hr >= 17 && hr < 22) {
+                heroGreetingPillEl.textContent = 'Good Evening, Bella • You are my favorite part of winding down';
+            } else {
+                heroGreetingPillEl.textContent = 'Late Night Thoughts for Bella • Always thinking of you ♥';
+            }
+        }
+
+        // Scroll Progress Bar
+        const scrollProgressEl = document.getElementById('scroll-progress');
+        function updateScrollProgress() {
+            if (!scrollProgressEl) return;
+            const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+            const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const ratio = Math.min(1, Math.max(0, scrollTop / maxScroll));
+            scrollProgressEl.style.transform = `scaleX(${ratio})`;
+        }
+        window.addEventListener('scroll', updateScrollProgress, { passive: true });
+
+        // Mobile Navigation Menu Toggle
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
         const menuIconOpen = document.getElementById('menu-icon-open');
@@ -1555,14 +1869,15 @@
         }
 
         mobileMenuBtn?.addEventListener('click', () => {
-            setMobileMenuOpen(mobileMenu.classList.contains('hidden'));
+            const isCurrentlyHidden = mobileMenu?.classList.contains('hidden');
+            setMobileMenuOpen(Boolean(isCurrentlyHidden));
         });
 
         document.querySelectorAll('.mobile-link').forEach((link) => {
             link.addEventListener('click', () => setMobileMenuOpen(false));
         });
 
-        // Interactive Sealed Love Letter
+        // Interactive Sealed Love Letter Controls
         const envelopeBtn = document.getElementById('envelope-btn');
         const envelopeHint = document.getElementById('envelope-hint');
         const letterPanel = document.getElementById('letter-panel');
@@ -1576,6 +1891,7 @@
             if (envelopeHint) envelopeHint.textContent = open ? 'Letter Opened ♥' : 'Click to Open';
             letterPanel?.classList.toggle('open', open);
             if (open && envelopeBtn) {
+                playChime('open');
                 const rect = envelopeBtn.getBoundingClientRect();
                 spawnHeartBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
             }
@@ -1813,38 +2129,33 @@
             claimedCoupons.add(day.couponCode);
             renderSelectedDay();
             renderDayTabs();
+            playChime('celebrate');
 
             const rect = claimCouponBtn.getBoundingClientRect();
             spawnHeartBurst(rect.left + rect.width / 2, rect.top, 14);
             showLiveToast(`Claimed: ${day.couponTitle} ♥`);
 
-            // Share the coupon claim to Our Messages so you see it live on your device!
+            // Sync coupon claim globally + announce in Our Messages
+            syncCouponClaim(day.couponCode, day.name, day.couponTitle);
             sendMessage(`🎟️ Claimed ${day.name}'s Love Coupon: "${day.couponTitle}" ♥`);
         });
 
-        // Update hero today link text
-        if (heroTodayTextEl) {
-            const todayObj = WEEKLY_DATA[realTodayIndex];
-            heroTodayTextEl.textContent = `Happy ${todayObj.name}, Bella ♥ • Open Today's Page →`;
-        }
-
-        // =========================================================================
-        // 6. FLIP CARDS, 25-REASON GENERATOR, LOVE METER, OPEN WHEN MODALS
-        // =========================================================================
-
-        // 3D Flip Cards
+        // 3D Flip Cards (Tap / Keyboard accessible)
         document.querySelectorAll('.flip-card').forEach((card) => {
-            const toggleFlip = () => card.classList.toggle('flipped');
-            card.addEventListener('click', toggleFlip);
+            const toggleCard = () => {
+                card.classList.toggle('flipped');
+                playChime('heart');
+            };
+            card.addEventListener('click', toggleCard);
             card.addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    toggleFlip();
+                    toggleCard();
                 }
             });
         });
 
-        // 25-Reason Generator
+        // 35-Reason Generator
         const baseReasons = [
             "Because your smile can instantly turn my worst day into my best one.",
             "Because you have the kindest, most genuine heart of anyone I know.",
@@ -1870,7 +2181,17 @@
             "Because you make love feel safe, easy, and deeply real.",
             "Because I learn something new to adore about you every single week.",
             "Because no matter where we are, as long as I'm with you, I'm in my favorite place.",
-            "Because out of everyone in the entire world, you're the only one I want by my side."
+            "Because out of everyone in the entire world, you're the only one I want by my side.",
+            "Because of the way you make even simple conversations feel unforgettable.",
+            "Because you somehow always know how to calm my overthinking mind.",
+            "Because your laugh is still the best sound I have ever heard.",
+            "Because you are gentle, thoughtful, and endlessly worth cherishing.",
+            "Because loving you feels like the easiest decision I've ever made.",
+            "Because you notice beauty in small things that most people walk right past.",
+            "Because every memory with you becomes a favorite story in my head.",
+            "Because you make me feel lucky just to exist in the same lifetime as you.",
+            "Because you deserve the whole world, and I want to spend forever trying to give it to you.",
+            "Because you are Bella—and there is nobody else like you anywhere."
         ];
         let shuffledReasons = [...baseReasons];
         let reasonIndex = 0;
@@ -1878,6 +2199,7 @@
         const reasonCounterEl = document.getElementById('reason-counter');
         const reasonTextEl = document.getElementById('reason-text');
         const nextReasonBtn = document.getElementById('next-reason-btn');
+        const shareReasonBtn = document.getElementById('share-reason-btn');
 
         function shuffleReasons() {
             shuffledReasons = [...baseReasons];
@@ -1904,8 +2226,17 @@
                 shuffleReasons();
             }
             showCurrentReason();
+            playChime('heart');
             const rect = nextReasonBtn.getBoundingClientRect();
             spawnHeartBurst(rect.left + rect.width / 2, rect.top, 6);
+        });
+
+        shareReasonBtn?.addEventListener('click', () => {
+            const currentText = shuffledReasons[reasonIndex];
+            if (!currentText) return;
+            playChime('open');
+            sendMessage(`♥ Favorite Reason: "${currentText}"`);
+            showLiveToast('Shared this reason to Our Messages ♥');
         });
 
         // Overflowing Love Meter
@@ -1936,14 +2267,17 @@
 
             const rect = measureBtn.getBoundingClientRect();
             if (stage.overflow) {
+                playChime('celebrate');
+                launchShootingStar();
                 meterCard?.classList.remove('animate-shake');
                 void meterCard?.offsetWidth;
                 meterCard?.classList.add('animate-shake');
                 measureBtn.textContent = 'Meter Officially Broken ♥';
                 measureBtn.disabled = true;
                 measureBtn.classList.add('opacity-75', 'cursor-not-allowed');
-                spawnHeartBurst(rect.left + rect.width / 2, rect.top - 20, 14);
+                spawnHeartBurst(rect.left + rect.width / 2, rect.top - 20, 16);
             } else {
+                playChime('heart');
                 spawnHeartBurst(rect.left + rect.width / 2, rect.top, 5);
             }
         });
@@ -2010,6 +2344,22 @@
                     "Tell me everything about it in our Messages section above so I can celebrate right alongside you!",
                     "Hold onto this feeling, Bella. You light up the world when you're smiling."
                 ]
+            },
+            stressed: {
+                title: "When You Feel Overwhelmed",
+                paragraphs: [
+                    "Pause everything for sixty seconds, Bella. Drop your shoulders, unclench your jaw, and take one slow breath in—and let it out even slower.",
+                    "You do not have to solve the entire week in one afternoon. Pick just one tiny next step, or let yourself step away for a glass of water and a reset.",
+                    "Nothing on your to-do list is more important than your peace. I'm right here whenever you want to talk, vent, or just take a breather together."
+                ]
+            },
+            future: {
+                title: "When You Think of Our Future",
+                paragraphs: [
+                    "Whenever I picture what's ahead, every single favorite scene has you right next to me—quiet mornings, big adventures, inside jokes we haven't even made yet, and a thousand ordinary days turned golden just because we're together.",
+                    "No matter where life takes us or how much changes, my favorite plan is still the simplest one: choosing you, loving you, and building something beautiful side by side.",
+                    "The best chapters are still ahead of us, Bella. ♥"
+                ]
             }
         };
 
@@ -2053,23 +2403,31 @@
         });
 
         // =========================================================================
-        // 7. GLOBAL LIVE HEARTS & MESSAGES SYNC (WITH BATCHING & AUTO-RECOVERY)
+        // 7. BULLETPROOF GLOBAL LIVE SYNC (HEARTS, HUGS, MOODS, WISHES, COUPONS, CHAT)
         // =========================================================================
         const sendHeartBtn = document.getElementById('send-heart-btn');
+        const sendHugBtn = document.getElementById('send-hug-btn');
         const totalHeartCounterEl = document.getElementById('total-heart-counter');
         const bellaHeartCounterEl = document.getElementById('bella-heart-counter');
         const meHeartCounterEl = document.getElementById('me-heart-counter');
+        const hugCounterEl = document.getElementById('hug-counter');
         const lastHeartNoteEl = document.getElementById('last-heart-note');
         const syncStatusEl = document.getElementById('sync-status');
         const syncDotEl = document.getElementById('sync-dot');
         const refreshSyncBtn = document.getElementById('refresh-sync-btn');
         const chatSyncLabelEl = document.getElementById('chat-sync-label');
+        const chatMoodPillEl = document.getElementById('chat-mood-pill');
+        const liveMoodBadgeEl = document.getElementById('live-mood-badge');
+        const moodComfortNoteEl = document.getElementById('mood-comfort-note');
         const chatHelperNoteEl = document.getElementById('chat-helper-note');
         const userIdDisplayEl = document.getElementById('user-id-display');
         const copyMeLinkBtn = document.getElementById('copy-me-link-btn');
         const messagesFeedEl = document.getElementById('messages-feed');
         const messageFormEl = document.getElementById('message-form');
         const messageInputEl = document.getElementById('message-input');
+        const wishFormEl = document.getElementById('wish-form');
+        const wishInputEl = document.getElementById('wish-input');
+        const wishesGridEl = document.getElementById('wishes-grid');
 
         copyMeLinkBtn?.addEventListener('click', () => {
             const base = `${window.location.origin}${window.location.pathname}`;
@@ -2112,7 +2470,7 @@
             if (messageInputEl) {
                 messageInputEl.placeholder = `Write a sweet message as ${currentRole}...`;
             }
-            renderMessages();
+            renderMessages(false);
         }
 
         document.querySelectorAll('.role-toggle-btn').forEach((btn) => {
@@ -2123,11 +2481,63 @@
             if (totalHeartCounterEl) totalHeartCounterEl.textContent = heartState.total.toLocaleString();
             if (bellaHeartCounterEl) bellaHeartCounterEl.textContent = heartState.bella.toLocaleString();
             if (meHeartCounterEl) meHeartCounterEl.textContent = heartState.me.toLocaleString();
+            if (hugCounterEl) hugCounterEl.textContent = heartState.hugs.toLocaleString();
             if (lastHeartNoteEl) {
                 lastHeartNoteEl.textContent = heartState.lastSender
-                    ? `Last heart sent by ${heartState.lastSender} ♥`
-                    : 'Tap "Send a Heart" to send one right now ♥';
+                    ? `Last love ping sent by ${heartState.lastSender} ♥`
+                    : 'Tap "Send a Heart" or "Send a Virtual Hug" right now ♥';
             }
+        }
+
+        function renderMoodUI() {
+            if (!moodState.mood) return;
+            const timeLabel = formatMessageTime(moodState.updatedAt);
+            const summary = `${moodState.sender} is feeling: ${moodState.mood}${timeLabel ? ` (${timeLabel})` : ''}`;
+            if (liveMoodBadgeEl) liveMoodBadgeEl.textContent = summary;
+            if (chatMoodPillEl) {
+                chatMoodPillEl.textContent = summary;
+                chatMoodPillEl.classList.remove('hidden');
+            }
+            document.querySelectorAll('.mood-pill').forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.mood === moodState.mood);
+            });
+            if (moodComfortNoteEl && MOOD_COMFORTS[moodState.mood]) {
+                moodComfortNoteEl.textContent = MOOD_COMFORTS[moodState.mood];
+                moodComfortNoteEl.classList.remove('hidden');
+            }
+        }
+
+        function renderWishes() {
+            if (!wishesGridEl) return;
+            const sorted = [...wishesList].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            wishesGridEl.innerHTML = '';
+
+            sorted.slice(0, 12).forEach((wish) => {
+                const card = document.createElement('div');
+                card.className = 'star-wish-card rounded-2xl p-5 flex flex-col justify-between gap-3';
+
+                const top = document.createElement('div');
+                top.className = 'flex items-center justify-between gap-2 text-xs';
+
+                const badge = document.createElement('span');
+                badge.className = 'inline-flex items-center gap-1.5 text-warmCoral font-semibold';
+                badge.textContent = `✦ ${wish.sender}'s Wish`;
+
+                const timeSpan = document.createElement('span');
+                timeSpan.className = 'text-softCream/45';
+                timeSpan.textContent = wish.createdAt > 1000 ? formatMessageTime(wish.createdAt) : 'Forever';
+
+                top.appendChild(badge);
+                top.appendChild(timeSpan);
+
+                const body = document.createElement('p');
+                body.className = 'font-serif italic text-base text-softCream/92 leading-relaxed break-words';
+                body.textContent = `"${wish.text}"`;
+
+                card.appendChild(top);
+                card.appendChild(body);
+                wishesGridEl.appendChild(card);
+            });
         }
 
         function formatMessageTime(ts) {
@@ -2139,9 +2549,15 @@
             }
         }
 
-        function renderMessages() {
+        function renderMessages(forceScroll = true) {
             if (!messagesFeedEl) return;
-            const sorted = [...messagesList].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            const wasNearBottom = (messagesFeedEl.scrollHeight - messagesFeedEl.scrollTop - messagesFeedEl.clientHeight) < 80;
+            const dedupedMap = new Map();
+            messagesList.forEach((m) => {
+                const key = m.id || `${m.sender}-${m.createdAt}-${m.text}`;
+                if (!dedupedMap.has(key)) dedupedMap.set(key, m);
+            });
+            const sorted = Array.from(dedupedMap.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
             messagesFeedEl.innerHTML = '';
 
             if (sorted.length === 0) {
@@ -2173,7 +2589,9 @@
                 messagesFeedEl.appendChild(row);
             });
 
-            messagesFeedEl.scrollTop = messagesFeedEl.scrollHeight;
+            if (forceScroll || wasNearBottom) {
+                messagesFeedEl.scrollTop = messagesFeedEl.scrollHeight;
+            }
         }
 
         // Handle deduplicated incoming event from Global Live Relay
@@ -2181,36 +2599,78 @@
             if (!payload || !payload.id || seenEventIds.has(payload.id)) return;
             seenEventIds.add(payload.id);
 
-            const isFreshRemote = isLiveArrival && (Date.now() - (payload.createdAt || 0) < 25000);
+            const isFreshRemote = isLiveArrival && (Date.now() - (payload.createdAt || 0) < 30000);
+            const sender = payload.sender === 'Me' ? 'Me' : 'Bella';
 
             if (payload.type === 'heart') {
-                const sender = payload.sender === 'Me' ? 'Me' : 'Bella';
                 const amount = Math.max(1, Math.min(500, Number(payload.count || 1)));
                 heartState.total += amount;
-                if (sender === 'Bella') {
-                    heartState.bella += amount;
-                } else {
-                    heartState.me += amount;
-                }
+                if (sender === 'Bella') heartState.bella += amount;
+                else heartState.me += amount;
                 heartState.lastSender = sender;
                 renderHeartCounts();
 
                 if (isFreshRemote) {
-                    const label = amount > 1 ? `${sender} sent ${amount} hearts! ♥` : `${sender} just sent a heart! ♥`;
-                    showLiveToast(label);
+                    playChime('heart');
+                    showLiveToast(amount > 1 ? `${sender} sent ${amount} hearts! ♥` : `${sender} just sent a heart! ♥`);
                     spawnHeartBurst(window.innerWidth / 2, 140, Math.min(12, 6 + amount));
                 }
+            } else if (payload.type === 'hug') {
+                heartState.hugs += 1;
+                heartState.lastSender = sender;
+                renderHeartCounts();
+
+                if (isFreshRemote) {
+                    playChime('hug');
+                    triggerHugRipple();
+                    showLiveToast(`${sender} just sent you a big warm hug! 🫂♥`);
+                    spawnHeartBurst(window.innerWidth / 2, window.innerHeight / 2, 10);
+                }
+            } else if (payload.type === 'mood' && typeof payload.mood === 'string') {
+                if ((payload.createdAt || 0) >= moodState.updatedAt) {
+                    moodState.sender = sender;
+                    moodState.mood = payload.mood;
+                    moodState.updatedAt = payload.createdAt || Date.now();
+                    renderMoodUI();
+                    if (isFreshRemote) {
+                        playChime('open');
+                        showLiveToast(`${sender} is feeling: ${payload.mood} ♥`);
+                    }
+                }
+            } else if (payload.type === 'wish' && typeof payload.text === 'string' && payload.text.trim()) {
+                wishesList.push({
+                    id: payload.id,
+                    sender,
+                    text: payload.text.trim(),
+                    createdAt: payload.createdAt || Date.now()
+                });
+                renderWishes();
+                if (isFreshRemote) {
+                    playChime('wish');
+                    launchShootingStar();
+                    showLiveToast(`✨ ${sender} made a new wish!`);
+                }
+            } else if (payload.type === 'coupon' && typeof payload.code === 'string') {
+                if (!claimedCoupons.has(payload.code)) {
+                    claimedCoupons.add(payload.code);
+                    renderDayTabs();
+                    renderSelectedDay();
+                    if (isFreshRemote) {
+                        playChime('celebrate');
+                        showLiveToast(`🎟️ ${sender} claimed "${payload.title || 'a Love Coupon'}"!`);
+                    }
+                }
             } else if (payload.type === 'chat' && typeof payload.text === 'string' && payload.text.trim()) {
-                const sender = payload.sender === 'Me' ? 'Me' : 'Bella';
                 messagesList.push({
                     id: payload.id,
                     sender,
                     text: payload.text.trim(),
                     createdAt: payload.createdAt || Date.now()
                 });
-                renderMessages();
+                renderMessages(isFreshRemote);
 
                 if (isFreshRemote) {
+                    playChime('heart');
                     const preview = payload.text.trim().slice(0, 42);
                     showLiveToast(`${sender}: ${preview}${payload.text.trim().length > 42 ? '…' : ''}`);
                 }
@@ -2227,7 +2687,33 @@
             }
         }
 
+        async function flushRelayOutbox() {
+            if (isFlushingOutbox || relayOutbox.length === 0 || !navigator.onLine) return;
+            isFlushingOutbox = true;
+            while (relayOutbox.length > 0) {
+                const nextPayload = relayOutbox[0];
+                try {
+                    const res = await fetch(NTFY_BASE_URL, {
+                        method: 'POST',
+                        body: JSON.stringify(nextPayload)
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    relayOutbox.shift();
+                    setSyncIndicator('ok', 'Global live sync on ♥');
+                } catch (err) {
+                    console.error('Relay outbox retry scheduled:', err);
+                    setSyncIndicator('offline', 'Waiting for connection...');
+                    break;
+                }
+            }
+            isFlushingOutbox = false;
+        }
+
         async function pollGlobalRelay() {
+            if (!navigator.onLine) {
+                setSyncIndicator('offline', 'Offline — will auto-sync');
+                return;
+            }
             try {
                 const res = await fetch(`${NTFY_BASE_URL}/json?poll=1&since=all`, { cache: 'no-store' });
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -2241,6 +2727,7 @@
                     }
                 }
                 setSyncIndicator('ok', 'Global live sync on ♥');
+                flushRelayOutbox();
             } catch (err) {
                 console.error('Global relay poll error:', err);
                 setSyncIndicator('offline', 'Reconnecting...');
@@ -2248,16 +2735,24 @@
         }
 
         function connectGlobalRelayStream() {
+            clearTimeout(sseReconnectTimer);
             if (liveEventSource) {
                 try { liveEventSource.close(); } catch (e) {}
+                liveEventSource = null;
+            }
+            if (!navigator.onLine) {
+                setSyncIndicator('offline', 'Offline — will auto-sync');
+                return;
             }
             try {
                 liveEventSource = new EventSource(`${NTFY_BASE_URL}/sse?since=all`);
                 liveEventSource.onopen = () => {
+                    sseReconnectDelay = 2500;
                     setSyncIndicator('ok', 'Global live sync on ♥');
                     if (chatHelperNoteEl) {
-                        chatHelperNoteEl.textContent = 'Connected globally — you and Bella see each other’s hearts & chats live ♥';
+                        chatHelperNoteEl.textContent = 'Connected globally — hearts, hugs, moods, wishes & chat sync live ♥';
                     }
+                    flushRelayOutbox();
                 };
                 liveEventSource.onmessage = (event) => {
                     try {
@@ -2269,13 +2764,23 @@
                 };
                 liveEventSource.onerror = () => {
                     setSyncIndicator('syncing', 'Reconnecting global sync...');
+                    if (liveEventSource) {
+                        try { liveEventSource.close(); } catch (e) {}
+                        liveEventSource = null;
+                    }
+                    clearTimeout(sseReconnectTimer);
+                    sseReconnectTimer = setTimeout(() => {
+                        if (!document.hidden && syncMode === 'relay') {
+                            connectGlobalRelayStream();
+                        }
+                    }, sseReconnectDelay);
+                    sseReconnectDelay = Math.min(20000, sseReconnectDelay * 1.6);
                 };
             } catch (err) {
                 console.error('EventSource init error:', err);
-                setSyncIndicator('offline', 'Tap Refresh to sync');
+                setSyncIndicator('offline', 'Tap Sync Now');
             }
 
-            // Mobile Safari safety net: gently poll every 25s while visible in case SSE sleeps
             if (!relayPollIntervalId) {
                 relayPollIntervalId = setInterval(() => {
                     if (!document.hidden && syncMode === 'relay') {
@@ -2286,17 +2791,8 @@
         }
 
         async function publishToGlobalRelay(payload) {
-            try {
-                const res = await fetch(NTFY_BASE_URL, {
-                    method: 'POST',
-                    body: JSON.stringify(payload)
-                });
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                setSyncIndicator('ok', 'Global live sync on ♥');
-            } catch (err) {
-                console.error('Global relay publish error:', err);
-                setSyncIndicator('offline', 'Tap Refresh to retry');
-            }
+            relayOutbox.push(payload);
+            await flushRelayOutbox();
         }
 
         // Flush any batched rapid heart taps cleanly to Firestore or Global Relay
@@ -2314,21 +2810,18 @@
                 const createdAt = Date.now();
                 seenEventIds.add(eventId);
 
-                if (syncMode === 'firestore' && currentUser && db) {
+                if (syncMode === 'firestore' && currentUser && db && fbFns) {
                     try {
-                        const heartsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
+                        const heartsDocRef = fbFns.doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
                         const updatePayload = {
-                            total: increment(count),
+                            total: fbFns.increment(count),
                             lastSender: sender,
                             lastUid: currentUser.uid,
                             updatedAt: createdAt
                         };
-                        if (sender === 'Bella') {
-                            updatePayload.bella = increment(count);
-                        } else {
-                            updatePayload.me = increment(count);
-                        }
-                        await setDoc(heartsDocRef, updatePayload, { merge: true });
+                        if (sender === 'Bella') updatePayload.bella = fbFns.increment(count);
+                        else updatePayload.me = fbFns.increment(count);
+                        await fbFns.setDoc(heartsDocRef, updatePayload, { merge: true });
                     } catch (err) {
                         console.error('Failed to sync hearts batch:', err);
                     }
@@ -2346,21 +2839,114 @@
 
         function queueHeart() {
             const sender = currentRole;
-
-            // Instant optimistic UI feedback
             heartState.total += 1;
-            if (sender === 'Bella') {
-                heartState.bella += 1;
-            } else {
-                heartState.me += 1;
-            }
+            if (sender === 'Bella') heartState.bella += 1;
+            else heartState.me += 1;
             heartState.lastSender = sender;
             renderHeartCounts();
 
-            // Batch network sends over a 500ms window to prevent rate-limiting
             pendingHeartBatch[sender] += 1;
             clearTimeout(heartFlushTimer);
-            heartFlushTimer = setTimeout(flushHeartBatch, 500);
+            heartFlushTimer = setTimeout(flushHeartBatch, 450);
+        }
+
+        async function sendHug() {
+            const sender = currentRole;
+            const eventId = createEventId();
+            const createdAt = Date.now();
+            seenEventIds.add(eventId);
+
+            heartState.hugs += 1;
+            heartState.lastSender = sender;
+            renderHeartCounts();
+            triggerHugRipple();
+            playChime('hug');
+            showLiveToast(sender === 'Bella' ? 'Sent a big warm hug! 🫂♥' : 'Sent Bella a big warm hug! 🫂♥');
+
+            if (syncMode === 'firestore' && currentUser && db && fbFns) {
+                try {
+                    const heartsDocRef = fbFns.doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
+                    await fbFns.setDoc(heartsDocRef, {
+                        hugs: fbFns.increment(1),
+                        lastSender: sender,
+                        lastUid: currentUser.uid,
+                        updatedAt: createdAt
+                    }, { merge: true });
+                } catch (err) {
+                    console.error('Failed to sync hug:', err);
+                }
+            } else {
+                await publishToGlobalRelay({ type: 'hug', id: eventId, sender, createdAt });
+            }
+        }
+
+        async function sendMoodUpdate(mood) {
+            const sender = currentRole;
+            const eventId = createEventId();
+            const createdAt = Date.now();
+            seenEventIds.add(eventId);
+
+            moodState.sender = sender;
+            moodState.mood = mood;
+            moodState.updatedAt = createdAt;
+            renderMoodUI();
+            playChime('open');
+
+            if (syncMode === 'firestore' && currentUser && db && fbFns) {
+                try {
+                    const moodDocRef = fbFns.doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'mood');
+                    await fbFns.setDoc(moodDocRef, { sender, mood, updatedAt: createdAt, uid: currentUser.uid }, { merge: true });
+                } catch (err) {
+                    console.error('Failed to sync mood:', err);
+                }
+            } else {
+                await publishToGlobalRelay({ type: 'mood', id: eventId, sender, mood, createdAt });
+            }
+        }
+
+        async function sendWish(text) {
+            const cleaned = text.trim();
+            if (!cleaned) return;
+            const sender = currentRole;
+            const eventId = createEventId();
+            const createdAt = Date.now();
+            seenEventIds.add(eventId);
+
+            const wishObj = { id: eventId, sender, text: cleaned, createdAt };
+            wishesList.push(wishObj);
+            renderWishes();
+            playChime('wish');
+            launchShootingStar();
+            showLiveToast('Your wish is glowing in our sky ✨');
+
+            if (syncMode === 'firestore' && currentUser && db && fbFns) {
+                try {
+                    const colRef = fbFns.collection(db, 'artifacts', appId, 'public', 'data', 'bella_wishes');
+                    await fbFns.addDoc(colRef, wishObj);
+                } catch (err) {
+                    console.error('Failed to sync wish:', err);
+                }
+            } else {
+                await publishToGlobalRelay({ type: 'wish', ...wishObj });
+            }
+        }
+
+        async function syncCouponClaim(code, dayName, title) {
+            const sender = currentRole;
+            const eventId = createEventId();
+            const createdAt = Date.now();
+            seenEventIds.add(eventId);
+
+            if (syncMode === 'firestore' && currentUser && db && fbFns) {
+                try {
+                    const couponRef = fbFns.doc(db, 'artifacts', appId, 'public', 'data', 'bella_coupons', code);
+                    await fbFns.setDoc(couponRef, { code, dayName, title, sender, createdAt }, { merge: true });
+                } catch (err) {
+                    console.error('Failed to sync coupon:', err);
+                }
+            } else {
+                await publishToGlobalRelay({ type: 'coupon', id: eventId, code, dayName, title, sender, createdAt });
+            }
         }
 
         async function sendMessage(text) {
@@ -2377,20 +2963,19 @@
                 uid: currentUser ? currentUser.uid : 'global'
             };
 
-            if (syncMode === 'firestore' && currentUser && db) {
+            if (syncMode === 'firestore' && currentUser && db && fbFns) {
                 try {
-                    const messagesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bella_messages');
-                    await addDoc(messagesColRef, newMessage);
+                    const messagesColRef = fbFns.collection(db, 'artifacts', appId, 'public', 'data', 'bella_messages');
+                    await fbFns.addDoc(messagesColRef, newMessage);
                 } catch (err) {
                     console.error('Failed to send message:', err);
                 }
                 return;
             }
 
-            // Global live relay for GitHub Pages
             seenEventIds.add(eventId);
             messagesList.push(newMessage);
-            renderMessages();
+            renderMessages(true);
 
             await publishToGlobalRelay({
                 type: 'chat',
@@ -2423,15 +3008,21 @@
 
             syncMode = 'firestore';
             try {
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
+                // Dynamically import Firebase ONLY when configured so the app never crashes offline
+                const [appMod, authMod, fsMod] = await Promise.all([
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+                ]);
+                fbFns = fsMod;
+                const app = appMod.initializeApp(firebaseConfig);
+                auth = authMod.getAuth(app);
+                db = fsMod.getFirestore(app);
 
-                // Authenticate FIRST before any database operations
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
+                    await authMod.signInWithCustomToken(auth, __initial_auth_token);
                 } else {
-                    await signInAnonymously(auth);
+                    await authMod.signInAnonymously(auth);
                 }
                 currentUser = auth.currentUser;
                 if (!currentUser) return;
@@ -2439,8 +3030,8 @@
                 if (userIdDisplayEl) userIdDisplayEl.textContent = `ID: ${currentUser.uid}`;
                 setSyncIndicator('ok', 'Global live sync on ♥');
 
-                const heartsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
-                onSnapshot(
+                const heartsDocRef = fsMod.doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'shared');
+                fsMod.onSnapshot(
                     heartsDocRef,
                     (snap) => {
                         if (snap.exists()) {
@@ -2449,9 +3040,11 @@
                             heartState.total = Number(data.total || 0);
                             heartState.bella = Number(data.bella || 0);
                             heartState.me = Number(data.me || 0);
+                            heartState.hugs = Number(data.hugs || 0);
                             heartState.lastSender = data.lastSender || '';
                             renderHeartCounts();
                             if (prevTotal > 0 && heartState.total > prevTotal && data.lastUid !== currentUser.uid) {
+                                playChime('heart');
                                 showLiveToast(`${heartState.lastSender || 'Someone'} just sent a heart! ♥`);
                             }
                         }
@@ -2462,15 +3055,52 @@
                     }
                 );
 
-                const messagesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bella_messages');
-                onSnapshot(
+                const moodDocRef = fsMod.doc(db, 'artifacts', appId, 'public', 'data', 'bella_hearts', 'mood');
+                fsMod.onSnapshot(
+                    moodDocRef,
+                    (snap) => {
+                        if (snap.exists()) {
+                            const data = snap.data();
+                            moodState.sender = data.sender || 'Bella';
+                            moodState.mood = data.mood || '';
+                            moodState.updatedAt = data.updatedAt || 0;
+                            renderMoodUI();
+                        }
+                    },
+                    (err) => console.error('Mood listener error:', err)
+                );
+
+                const wishesColRef = fsMod.collection(db, 'artifacts', appId, 'public', 'data', 'bella_wishes');
+                fsMod.onSnapshot(
+                    wishesColRef,
+                    (snapshot) => {
+                        const remoteWishes = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+                        wishesList = remoteWishes.length > 0 ? remoteWishes : [...DEFAULT_WISHES];
+                        renderWishes();
+                    },
+                    (err) => console.error('Wishes listener error:', err)
+                );
+
+                const couponsColRef = fsMod.collection(db, 'artifacts', appId, 'public', 'data', 'bella_coupons');
+                fsMod.onSnapshot(
+                    couponsColRef,
+                    (snapshot) => {
+                        snapshot.docs.forEach((d) => {
+                            const code = d.data()?.code || d.id;
+                            if (code) claimedCoupons.add(code);
+                        });
+                        renderDayTabs();
+                        renderSelectedDay();
+                    },
+                    (err) => console.error('Coupons listener error:', err)
+                );
+
+                const messagesColRef = fsMod.collection(db, 'artifacts', appId, 'public', 'data', 'bella_messages');
+                fsMod.onSnapshot(
                     messagesColRef,
                     (snapshot) => {
-                        messagesList = snapshot.docs.map((d) => ({
-                            id: d.id,
-                            ...d.data()
-                        }));
-                        renderMessages();
+                        messagesList = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+                        renderMessages(false);
                     },
                     (err) => {
                         console.error('Messages listener error:', err);
@@ -2486,9 +3116,31 @@
         }
 
         sendHeartBtn?.addEventListener('click', () => {
+            playChime('heart');
             const rect = sendHeartBtn.getBoundingClientRect();
             spawnHeartBurst(rect.left + rect.width / 2, rect.top, 8);
             queueHeart();
+        });
+
+        sendHugBtn?.addEventListener('click', () => {
+            const rect = sendHugBtn.getBoundingClientRect();
+            spawnHeartBurst(rect.left + rect.width / 2, rect.top, 10);
+            sendHug();
+        });
+
+        document.querySelectorAll('.mood-pill').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const mood = btn.dataset.mood;
+                if (mood) sendMoodUpdate(mood);
+            });
+        });
+
+        wishFormEl?.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = wishInputEl?.value || '';
+            if (!text.trim()) return;
+            wishInputEl.value = '';
+            sendWish(text);
         });
 
         messageFormEl?.addEventListener('submit', (e) => {
@@ -2496,24 +3148,42 @@
             const text = messageInputEl?.value || '';
             if (!text.trim()) return;
             messageInputEl.value = '';
+            playChime('heart');
             sendMessage(text);
         });
 
         document.querySelectorAll('.quick-msg-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const text = btn.dataset.quickMsg || '';
-                if (text) sendMessage(text);
+                if (text) {
+                    playChime('heart');
+                    sendMessage(text);
+                }
             });
         });
 
         refreshSyncBtn?.addEventListener('click', () => {
             if (syncMode === 'relay') {
-                setSyncIndicator('syncing', 'Refreshing...');
+                setSyncIndicator('syncing', 'Syncing...');
                 pollGlobalRelay();
                 if (!liveEventSource || liveEventSource.readyState === EventSource.CLOSED) {
                     connectGlobalRelayStream();
                 }
+            } else {
+                showLiveToast('Already connected live ♥');
             }
+        });
+
+        window.addEventListener('online', () => {
+            if (syncMode === 'relay') {
+                setSyncIndicator('syncing', 'Back online — syncing...');
+                pollGlobalRelay();
+                connectGlobalRelayStream();
+            }
+        });
+
+        window.addEventListener('offline', () => {
+            setSyncIndicator('offline', 'Offline — will auto-sync');
         });
 
         // =========================================================================
@@ -2550,7 +3220,8 @@
 
         function initScrollReveals() {
             const revealEls = document.querySelectorAll('.reveal');
-            if ('IntersectionObserver' in window) {
+            if ('IntersectionObserver' in window && !calmMode) {
+                document.documentElement.classList.add('reveal-ready');
                 const revealObserver = new IntersectionObserver((entries) => {
                     entries.forEach((entry) => {
                         if (entry.isIntersecting) {
@@ -2558,19 +3229,19 @@
                             revealObserver.unobserve(entry.target);
                         }
                     });
-                }, { threshold: 0.01, rootMargin: '0px 0px 40px 0px' });
+                }, { threshold: 0.01, rootMargin: '0px 0px 60px 0px' });
 
                 revealEls.forEach((el) => revealObserver.observe(el));
 
-                // Safety net: ensure no section ever stays hidden after scrolling or anchor jumps
+                // Fail-safe: guarantee every section is visible even if observer misses an anchor jump
                 setTimeout(() => {
                     revealEls.forEach((el) => {
                         const rect = el.getBoundingClientRect();
-                        if (rect.top < window.innerHeight + 120) {
+                        if (rect.top < window.innerHeight + 160) {
                             el.classList.add('visible');
                         }
                     });
-                }, 400);
+                }, 350);
             } else {
                 revealEls.forEach((el) => el.classList.add('visible'));
             }
@@ -2612,14 +3283,20 @@
             try {
                 resizeCanvas();
                 initBackgroundParticles();
+                updateHeroGreeting();
+                if (heroTodayTextEl && WEEKLY_DATA[realTodayIndex]) {
+                    heroTodayTextEl.textContent = `Happy ${WEEKLY_DATA[realTodayIndex].name}, Bella ♥ • Open Today's Page →`;
+                }
+                updateScrollProgress();
                 initScrollReveals();
                 renderDayTabs();
                 renderSelectedDay();
+                renderWishes();
                 shuffleReasons();
                 showCurrentReason();
                 setActiveRole(currentRole);
                 renderHeartCounts();
-                renderMessages();
+                renderMessages(false);
                 initRealtimeBackend();
                 startAnimation();
             } catch (err) {
@@ -2627,9 +3304,10 @@
             }
         }
 
-        if (document.readyState === 'complete') {
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
             bootApp();
         } else {
+            window.addEventListener('DOMContentLoaded', bootApp, { once: true });
             window.addEventListener('load', bootApp, { once: true });
         }
     </script>
